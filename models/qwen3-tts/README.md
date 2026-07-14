@@ -1,10 +1,10 @@
-# qwen3-tts — Qwen3-TTS 1.7B CustomVoice (ROCm)
+# qwen3-tts: Qwen3-TTS 1.7B CustomVoice (ROCm)
 
 OpenAI-compatible TTS server for AMD Strix Halo (gfx1151).
 
 | Variant | Status | Headline | Notes |
 |---------|--------|----------|-------|
-| rocm    | verified | ~4s per request (warm), ~97ms TTFA streaming | in daily use; verify.sh N/A (no chat endpoint) — health-checked via /health |
+| rocm    | verified | ~4s per request (warm), ~97ms TTFA streaming | in daily use; verify.sh N/A (no chat endpoint); health-checked via /health |
 
 ## What it is
 
@@ -129,7 +129,7 @@ If you run an OpenAI-compatible LLM gateway (LiteLLM, etc.), register this
 service like any other backend and point it at the container's
 `/v1/audio/speech` endpoint on port 8880. To let a gateway on a pre-existing
 docker network reach the container by name, add a `docker-compose.local.yml`
-overlay (gitignored) declaring those networks and pass both files with `-f` —
+overlay (gitignored) declaring those networks and pass both files with `-f`;
 see the comment header in `docker-compose.rocm.yml`.
 
 One useful local edit if the upstream Dockerfile's ROCm base image lags:

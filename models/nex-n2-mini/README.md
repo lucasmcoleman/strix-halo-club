@@ -1,7 +1,7 @@
-# Nex-N2-mini (ROCmFP4) — agent daily driver, with a `<think>` shim
+# Nex-N2-mini (ROCmFP4): agent daily driver, with a `<think>` shim
 
 27B-class reasoning MoE (qwen3_5_moe arch) served as a **native host process**
-through the ROCmFP4 llama.cpp fork — the FP4 tensor format needs the
+through the ROCmFP4 llama.cpp fork: the FP4 tensor format needs the
 charlie12345 fork (`engines/rocmfp4-llama/README.md`), not upstream llama.cpp.
 
 | Variant | Status | Headline | Notes |
@@ -18,9 +18,9 @@ llama-server on an internal port (4824), listens on the public port (4814), and
 re-inserts `<think>\n` into assistant output (streaming and non-streaming) so
 clients get a properly paired think block.
 
-Learned from two real incidents (see comments in `stop.sh`): always stop the
-shim, not the llama-server child — the shim kills its child on SIGTERM; killing
-the child alone leaves a supervisor that respawns it.
+Always stop the shim, not the llama-server child: the shim kills its child
+on SIGTERM, and killing the child alone leaves a supervisor that respawns it.
+This rule comes from two real incidents (see comments in `stop.sh`).
 
 ## Serving
 

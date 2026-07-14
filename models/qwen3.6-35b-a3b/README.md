@@ -5,13 +5,13 @@ Source: unsloth/Qwen3.6-35B-A3B-MTP-GGUF, MXFP4_MOE (~21GB) + mmproj-F32.
 
 | Variant         | Status | Headline | Notes |
 |-----------------|--------|----------|-------|
-| llamacpp-rocm   | draft  | —        | seeded from production config (in daily use); not yet benchmarked with bench.sh |
-| llamacpp-vulkan | draft  | —        | not yet benchmarked |
+| llamacpp-rocm   | draft  | n/a      | seeded from production config (in daily use); not yet benchmarked with bench.sh |
+| llamacpp-vulkan | draft  | n/a      | not yet benchmarked |
 
 ## Quirks
 
 - **--parallel 1 (production validated)**: np=2 gave +7% single-request throughput but
-  -19% concurrent aggregate — the A3B MoE is compute-bound on one GPU — and halves
+  -19% concurrent aggregate (the A3B MoE is compute-bound on one GPU) and halves
   per-slot context. np=4 caused "exceeds context size" failures in long sessions.
   np=1 is the correct setting for this model on this hardware.
 - **MTP n=2 (not n=3)**: The MoE MTP head behaves differently from the dense 27B's.
@@ -22,4 +22,4 @@ Source: unsloth/Qwen3.6-35B-A3B-MTP-GGUF, MXFP4_MOE (~21GB) + mmproj-F32.
 
 ## Memory
 
-~21GB weights + KV (grows with context) → MIN_FREE_GB=30.
+~21GB weights + KV (grows with context), so MIN_FREE_GB=30.

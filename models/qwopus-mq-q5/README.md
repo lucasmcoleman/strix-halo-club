@@ -1,4 +1,4 @@
-# Qwopus3.6-27B-v2 MTP — ROCmFPX MQ-Q5
+# Qwopus3.6-27B-v2 MTP: ROCmFPX MQ-Q5
 
 Custom quant of a Qwen3.6-27B-class thinking model: a MagicQuant
 evolutionary-search Q5-tier layout re-expressed in AMD-native
@@ -15,7 +15,7 @@ Weights (20.7GB, public):
 
 ## Why this quant
 
-PPL 6.6314 vs BF16 6.571 (wikitext-2, 100 chunks) — cuts stock Q4_K_M's
+PPL 6.6314 vs BF16 6.571 (wikitext-2, 100 chunks); cuts stock Q4_K_M's
 quantization loss by ~54% at similar size. ROCMFPX tensor types require the
 ROCmFPX engine build (see `engines/rocmfp4-llama/README.md`); this is not a
 portable K-quant.
@@ -28,4 +28,4 @@ portable K-quant.
 
 Engine binary resolves to `engines/rocmfpx-src/build-strix-rocmfp4/bin/llama-server`
 (override with `ROCMFPX_BIN` in a gitignored sibling `.local.env`). MTP
-verified 2026-07-06: 10.14 → 14.82 tok/s tg.
+verified 2026-07-06: 10.14 to 14.82 tok/s tg.

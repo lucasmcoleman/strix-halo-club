@@ -1,7 +1,7 @@
-# ThinkingCap-Qwen3.6-27B — MagicQuant Q5 (MTP + vision)
+# ThinkingCap-Qwen3.6-27B: MagicQuant Q5 (MTP + vision)
 
 Custom quant of a Qwen3.6-27B thinking VLM: MagicQuant evolutionary Q5-tier
-hybrid on a uniform Q6_K layout — a **portable K-quant** (loads on any
+hybrid on a uniform Q6_K layout, a **portable K-quant** (loads on any
 llama.cpp), served here with a [ROCmFPX](https://github.com/charlie12345/ROCmFPX)
 build for MTP support.
 
@@ -12,7 +12,7 @@ build for MTP support.
 Weights (public):
 [lmcoleman/ThinkingCap-Qwen3.6-27B-MagicQuant-GGUF](https://huggingface.co/lmcoleman/ThinkingCap-Qwen3.6-27B-MagicQuant-GGUF)
 
-## What's notable
+## Combined MTP and vision
 
 Both of these run **simultaneously** in one llama-server (verified
 2026-07-09):

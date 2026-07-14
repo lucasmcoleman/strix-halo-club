@@ -20,11 +20,11 @@ MoE pays off: tg128 is ~4.5x the dense Qwen3.6-27B despite 2x the on-disk size.
 
 ## Quirks
 - **`--fit off` is REQUIRED** (2026-06-12): the default `--fit on` ("fitting params
-  to device memory") hung for 60+ minutes on this model — one CPU core spinning,
+  to device memory") hung for 60+ minutes on this model: one CPU core spinning,
   zero log output, load never completed. All layers/ctx are set explicitly in the
   overlay, so fit adds nothing. See open-questions #10.
 - **`--no-mmap` is REQUIRED**: with mmap, the 60GB model needs ~60GB GTT **plus**
-  ~60GB page cache — over the 122GB box total. The load degenerates to ~30MB/s
+  ~60GB page cache, over the 122GB box total. The load degenerates to ~30MB/s
   small random reads (40+ min), and llama-bench thrashed 117GB of re-reads with
   the GPU at 0%. bench.sh now passes `-mmp 0` for llama-bench runs.
 - Warm load (page cache primed) is ~30s; true cold-load time not yet measured.

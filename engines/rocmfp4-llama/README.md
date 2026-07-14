@@ -1,10 +1,10 @@
 # ROCmFP4 / ROCmFPX llama.cpp forks (clone-not-vendor)
 
 Some recipes use llama.cpp forks with AMD-native quant formats for gfx1151
-instead of the upstream containers. Neither checkout is vendored — clone them
+instead of the upstream containers. Neither checkout is vendored; clone them
 yourself.
 
-## ROCmFPX — the current engine
+## ROCmFPX: the current engine
 
 **[charlie12345/ROCmFPX](https://github.com/charlie12345/ROCmFPX)** is the
 canonical repo for the ROCmFP3/4/6/8 quant family (HIP + Vulkan kernels,
@@ -14,13 +14,13 @@ thinkingcap-mq-q5 recipes use it:
 ```bash
 git clone https://github.com/charlie12345/ROCmFPX.git engines/rocmfpx-src   # gitignored
 cd engines/rocmfpx-src
-./scripts/build-strix-rocmfp4-mtp.sh          # gfx1151 build → build-strix-rocmfp4/
+./scripts/build-strix-rocmfp4-mtp.sh          # gfx1151 build -> build-strix-rocmfp4/
 ```
 
 Recipes look for `engines/rocmfpx-src/build-strix-rocmfp4/bin/llama-server`
 (override per-recipe with `ROCMFPX_BIN` in a `.local.env`).
 
-## rocmfp4-llama — the validated historical fork
+## rocmfp4-llama: the validated historical fork
 
 nex-n2-mini and the MTP training pipeline were validated against the earlier
 [charlie12345/rocmfp4-llama](https://github.com/charlie12345/rocmfp4-llama)

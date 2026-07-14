@@ -1,13 +1,13 @@
 # NPU-Forge Workflow: Custom Models on AMD XDNA NPU
 
 **CONFIRMED pure-Linux, end-to-end, 2026-06-21**:
-Generate GGUF → Q4NX-convert → register → serve, all on the Strix Halo box
-itself. No Windows or Wine involved. A Linux-built Qwen3.5-4B actually ran on
+Generate a GGUF, convert to Q4NX, register, then serve, all on the Strix Halo
+box itself. No Windows or Wine involved. A Linux-built Qwen3.5-4B ran on
 the NPU under this path (decode 13.2 t/s, prefill 42.8 t/s, TTFT 0.94s).
 
 The Windows export path (`WINDOWS_EXPORT.md`) is kept as an **optional
-fallback** — useful if you don't want to set up `FLM_Q4NX_Converter`'s venv
-locally, or if you're starting from a Windows-only toolchain — but it is not
+fallback**, useful if you don't want to set up `FLM_Q4NX_Converter`'s venv
+locally, or if you're starting from a Windows-only toolchain, but it is not
 the recommended or primary path.
 
 ---
@@ -16,7 +16,7 @@ the recommended or primary path.
 
 The AMD XDNA NPU requires models in `.q4nx` format, produced by
 [`FLM_Q4NX_Converter`](https://github.com/FastFlowLM/FLM_Q4NX_Converter)
-(apply `flm-q4nx-converter-fixes.patch` from this directory after cloning —
+(apply `flm-q4nx-converter-fixes.patch` from this directory after cloning:
 it adds a skip-guard for qwen3.5-instruct MTP/nextn tensors the converter
 otherwise crashes on, and neutralizes a debug `sys.argv` override in
 `convert.py`). The converter is pure Python (PyTorch + numpy + gguf)
@@ -32,7 +32,7 @@ confirmed pure-Linux workflow:
 3. Registers the `.q4nx` directory with `flm` on Linux (`register_flm_model.py`,
    editing `model_list.json` + placing files in `~/.config/flm/models/`) and serves it.
 
-All conversion steps are CPU/disk only — no GPU required in any stage. The
+All conversion steps are CPU/disk only: no GPU required in any stage. The
 Windows round-trip (steps 2 replaced by a Windows machine, files shipped back
 via `scp`) remains available in `WINDOWS_EXPORT.md` as a fallback.
 
@@ -82,7 +82,7 @@ Linux                                    Windows
 
 This is the actual test model used to validate the Linux half of this workflow.
 
-### Step 1 — Linux: Generate Q4_K_M GGUF
+### Step 1 (Linux): Generate Q4_K_M GGUF
 
 ```bash
 cd npu-forge-workflow   # from the repo root
@@ -102,7 +102,7 @@ Output:
 
 The script prints the exact `scp` command and Windows command at the end.
 
-### Step 2 — Linux → Windows: Copy the GGUF
+### Step 2 (Linux to Windows): Copy the GGUF
 
 ```bash
 # From your Linux box:
@@ -114,7 +114,7 @@ scp npu-forge-workflow/convert_q4nx.py \
     YourUser@windows-pc:"C:/Users/YourUser/npu-forge/FLM_Q4NX_Converter/"
 ```
 
-### Step 3 — Windows: Convert to Q4NX
+### Step 3 (Windows): Convert to Q4NX
 
 ```powershell
 cd C:\Users\YourUser\npu-forge\FLM_Q4NX_Converter
@@ -127,7 +127,7 @@ python convert_q4nx.py `
 
 Takes ~5 seconds for 0.5B, ~24 seconds for 7B.
 
-### Step 4 — Windows → Linux: Copy the NPU2 directory back
+### Step 4 (Windows to Linux): Copy the NPU2 directory back
 
 ```powershell
 # From Windows PowerShell:
@@ -142,7 +142,7 @@ scp -r YourUser@windows-pc:"C:/Users/YourUser/npu-forge/FLM_Q4NX_Converter/qwen2
     ~/.config/flm/models/
 ```
 
-### Step 5 — Linux: Register with flm
+### Step 5 (Linux): Register with flm
 
 ```bash
 sudo python3 npu-forge-workflow/register_flm_model.py \
@@ -157,7 +157,7 @@ sudo python3 npu-forge-workflow/register_flm_model.py \
 flm list
 ```
 
-### Step 6 — Run on NPU
+### Step 6: Run on NPU
 
 ```bash
 # Interactive chat:
@@ -201,7 +201,7 @@ If you have fine-tuned a model with Foundry (LoRA merge already done):
   --execute
 ```
 
-Foundry merged output is at `{output_dir}/merged_model/` — pass that directory
+Foundry merged output is at `{output_dir}/merged_model/`; pass that directory
 directly to `generate_npu_gguf.sh` if you want to skip the wrapper:
 
 ```bash
@@ -233,8 +233,8 @@ ls /path/to/FLM_Q4NX_Converter/configs/
 
 The `flm` binary on Linux has no `register` command (only: `run`, `serve`, `pull`,
 `remove`, `check`, `list`, `bench`, `validate`, `port`, `help`). The workaround
-— editing `/opt/fastflowlm/share/flm/model_list.json` + placing files in
-`~/.config/flm/models/` — is **confirmed working end-to-end (2026-06-21)**: a
+(editing `/opt/fastflowlm/share/flm/model_list.json` and placing files in
+`~/.config/flm/models/`) is **confirmed working end-to-end (2026-06-21)**: a
 Linux-built Qwen3.5-4B was registered this way, appeared in `flm list`, and ran
 on the NPU (decode 13.2 t/s, prefill 42.8 t/s, TTFT 0.94s). Watch for the
 arch-specific `addr_*` config fields and xclbin-symlink gotchas noted below.
@@ -242,7 +242,7 @@ arch-specific `addr_*` config fields and xclbin-symlink gotchas noted below.
 **Test protocol:** after registration, run `flm list` and verify your model appears,
 then `flm bench` it before `flm run`. If it crashes or produces garbage, check the
 troubleshooting section. The most likely failure is wrong `family` (wrong `.so`
-dispatch) — reconvert with explicit `--family` if autodetect went wrong.
+dispatch); reconvert with explicit `--family` if autodetect went wrong.
 
 If `model_list.json` edit doesn't work, two fallbacks exist:
 - `FLM_MODEL_PATH` env var (referenced in community docs, may override the path)
@@ -250,26 +250,26 @@ If `model_list.json` edit doesn't work, two fallbacks exist:
 
 ---
 
-## Hard-won gotchas (from the confirmed 2026-06-21 Linux run)
+## Known gotchas (from the confirmed 2026-06-21 Linux run)
 
-- **`config.json` / `tokenizer_config.json` are NOT emitted by the converter**
-  — copy them from the HF base model into the output dir.
+- **`config.json` / `tokenizer_config.json` are NOT emitted by the converter**:
+  copy them from the HF base model into the output dir.
 - **The `addr_*` fields** (`addr_qk`, `addr_kv`, `addr_l_begin_mha`, ...) in
   `config.json` encode the NPU SRAM KV-cache layout. They are arch- AND
-  size-specific and the converter does not generate them. Wrong values →
+  size-specific and the converter does not generate them. Wrong values cause a
   crash or garbage on the NPU. Copy them from an already-installed same-arch,
   same-size catalog model's `config.json` (e.g. for a qwen3.5-4B fine-tune,
   from `~/.config/flm/models/Qwen3.5-4B-NPU2/config.json`).
 - **Strip vision fields** from qwen3.5 base configs
-  (`vision_model_weight`, `vision_config`) for text-only builds — flm errors
+  (`vision_model_weight`, `vision_config`) for text-only builds: flm errors
   on references to absent weights.
 - **xclbin symlink**: flm looks for NPU kernels at
-  `/opt/fastflowlm/share/flm/xclbins/<model-dir-name>/` — symlink it to a
+  `/opt/fastflowlm/share/flm/xclbins/<model-dir-name>/`; symlink it to a
   same-arch installed model's xclbins dir.
-- **`flm_min_version` must match your installed flm** — a mismatched value
+- **`flm_min_version` must match your installed flm**: a mismatched value
   makes FLM silently auto-delete the model dir (`register_flm_model.py`
   handles this).
-- **MTP/nextn tensors** in qwen3.5-instruct GGUFs crash the stock converter —
+- **MTP/nextn tensors** in qwen3.5-instruct GGUFs crash the stock converter;
   covered by `flm-q4nx-converter-fixes.patch` (dropping them is correct; flm
   doesn't use them).
 
@@ -363,7 +363,7 @@ sudo python3 npu-forge-workflow/register_flm_model.py \
 
 The XDNA NPU has a single execution slot. If you run an always-on `flm`
 service (a scheduled job, an offload endpoint), do not kill it or reuse its
-port — concurrent hammering of one flm instance can crash it. This workflow is
+port: concurrent hammering of one flm instance can crash it. This workflow is
 read-only with respect to any live NPU service: it only writes to
 `~/.config/flm/models/` and `/opt/fastflowlm/share/flm/model_list.json`.
 
