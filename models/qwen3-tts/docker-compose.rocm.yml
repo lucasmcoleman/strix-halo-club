@@ -1,0 +1,82 @@
+# Qwen3-TTS — AMD ROCm (gfx1151) on Strix Halo
+#
+# OpenAI-compatible TTS server using Qwen3-TTS 1.7B CustomVoice.
+# Serves POST /v1/audio/speech, GET /v1/voices, GET /v1/models, GET /health.
+#
+# Build:  docker compose --env-file ../../.env -f docker-compose.rocm.yml build
+# Run:    docker compose --env-file ../../.env -f docker-compose.rocm.yml up
+# (run from this directory; see README.md for the one-time .build/ clone step)
+# To attach the container to pre-existing docker networks (e.g. an LLM-gateway
+# network), add a docker-compose.local.yml overlay (gitignored) and pass both
+# files with -f.
+#
+# First start downloads ~2.4 GB model weights.
+# First TTS request triggers torch.compile warmup (~5 min first time, ~3 min with cached kernels).
+# Subsequent requests are fast (~4s).
+
+services:
+  qwen3-tts:
+    build:
+      context: ./.build/Qwen3-TTS-Openai-Fastapi
+      dockerfile: Dockerfile.rocm
+    container_name: qwen3-tts
+    restart: unless-stopped
+    ports:
+      - "8880:8880"
+    environment:
+      # Model selection — 1.7B CustomVoice (9 preset voices, best quality)
+      TTS_MODEL_NAME: "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+      TTS_BACKEND: optimized
+      TTS_WARMUP_ON_START: "false"
+      TTS_MAX_CONCURRENT: "1"
+      HOST: 0.0.0.0
+      PORT: "8880"
+      WORKERS: "1"
+      # AMD ROCm tuning (inherited from Dockerfile defaults, overridden here for clarity)
+      HSA_OVERRIDE_GFX_VERSION: ${HSA_OVERRIDE_GFX_VERSION:-11.5.1}
+      HIP_VISIBLE_DEVICES: "0"
+      PYTORCH_ROCM_ARCH: gfx1151
+      TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL: "1"
+      GPU_MAX_HW_QUEUES: "1"
+      # Persist torch.compile + Triton JIT caches so cold starts skip recompilation
+      TORCHINDUCTOR_CACHE_DIR: /root/.cache/torch_inductor
+      TRITON_CACHE_DIR: /root/.cache/triton
+    volumes:
+      - qwen3_tts_cache:/root/.cache/huggingface
+      - qwen3_tts_library:/root/qwen3-tts/voice_library
+      - qwen3_tts_torch_cache:/root/.cache/torch_inductor
+      - qwen3_tts_triton_cache:/root/.cache/triton
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:-993}"
+      - "${VIDEO_GID:-44}"
+    security_opt:
+      - seccomp=unconfined
+    ipc: host
+    shm_size: 8gb
+    cap_add:
+      - SYS_PTRACE
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -sf
+        - http://localhost:8880/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s  # model download + torch.compile warmup
+
+volumes:
+  qwen3_tts_cache:
+  qwen3_tts_library:
+  qwen3_tts_torch_cache:
+  qwen3_tts_triton_cache:
+

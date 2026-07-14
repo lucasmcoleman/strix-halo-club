@@ -1,0 +1,46 @@
+# Base service: llama.cpp server, ROCm/HIP backend, gfx1151.
+# NOT runnable alone — recipes extend `llamacpp-rocm-base` and add
+# container_name, ports, command (model + flags), healthcheck.
+services:
+  llamacpp-rocm-base:
+    image: ghcr.io/ggml-org/llama.cpp:server-rocm
+    restart: "no"
+    entrypoint: /app/llama-server
+    volumes:
+      - ${MODELS_DIR:-/server/ai/models}:/models:ro
+    environment:
+      - LD_LIBRARY_PATH=/app
+      # A/B tested 2026-06-11: NOT required (gfx1151 recognised natively in full-rocm ac4cddeb0).
+      # Kept as harmless stabiliser — Arm B (without) showed higher tg variance (~6% slower).
+      # If removed: verify open-questions #1 for rationale.
+      - HSA_OVERRIDE_GFX_VERSION=${HSA_OVERRIDE_GFX_VERSION:-11.5.1}
+      # Engine-wide defaults (open-questions #10, found on gpt-oss-120b 2026-06-12):
+      # default --fit on hung >60min on a 60GB MoE; mmap loads thrash when model
+      # size approaches RAM (model in GTT + page cache > box total). Env form so
+      # recipes inherit through `extends` (command: doesn't merge); a recipe can
+      # still override with explicit --fit/--mmap CLI flags.
+      - LLAMA_ARG_FIT=off
+      - LLAMA_ARG_MMAP=0
+    devices:
+      - /dev/kfd
+      - /dev/dri/renderD128
+    group_add:
+      - "${RENDER_GID:-993}"
+      - "${VIDEO_GID:-44}"
+    cap_add:
+      - SYS_RESOURCE
+      - IPC_LOCK
+    security_opt:
+      - seccomp=unconfined
+      - no-new-privileges:true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ipc: host
+    shm_size: 8gb
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: "5"

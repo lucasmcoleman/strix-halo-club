@@ -1,0 +1,16 @@
+{
+  "model": "qwen3.5-9b",
+  "model_path": "/server/ai/models/bartowski/Qwen_Qwen3.5-9B-GGUF/Qwen_Qwen3.5-9B-Q4_K_M.gguf",
+  "load_ms": 1960.4206085205078,
+  "ttft_ms": 249.50647354125977,
+  "decode_toks_per_s": 15.472823970375114,
+  "prompt_toks_per_s": 239.42745608327914,
+  "rss_mb": 1271.7578125,
+  "gtt_gb": 12.855033874511719,
+  "quality": {
+    "tool_call": "{\"function\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+    "reasoning": "[thinking only]: Here's a thinking process that leads to the solution:\n\n1.  **Analyze the Request:**\n    *   **Problem:** Calculate the average speed of a train traveling from point A to B and then returning from B to",
+    "json_extract": "[thinking only]: Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input text: \"John Smith, age 34, works as a software engineer at Acme Corp in San Francisco. Contact: john.smith@acme.com, phone +1-415-555-0123",
+    "instruction": "[thinking only]: Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Task: List programming languages.\n    *   Constraint 1: Exactly 5 languages.\n    *   Constraint 2: They must support both functional and object-"
+  }
+}

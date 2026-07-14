@@ -1,0 +1,5 @@
+date: 2026-06-11T17:46:06-04:00
+model: llama3.2-3b-flm  variant: lemonade
+kernel: 7.0.0-22-generic
+cmdline_gpu_relevant: iommu=pt amdgpu.lockup_timeout=60000 amdgpu.gpu_recovery=1
+ram_total_gb: 122

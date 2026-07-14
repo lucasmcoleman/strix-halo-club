@@ -1,0 +1,31 @@
+# local env + runtime scratch
+.env
+.run/
+*.log
+__pycache__/
+nohup.out
+.claude/
+.local/
+
+# model weights & training artifacts — never commit binaries
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.onnx
+engines/mtp-train/checkpoints*/
+
+# vendored third-party clones (clone-not-vendor: see engines/rocmfp4-llama/ and
+# models/qwen3-tts/README.md for clone instructions)
+engines/rocmfp4-llama-src/
+engines/rocmfpx-src/
+models/qwen3-tts/.build/
+
+# host-specific compose overrides (attach to your own docker networks etc.)
+docker-compose.local.yml
+.local.env
+
+# private working dirs: session journals + raw bench working data
+overnight/
+reports/bench-2026-06-18/*
+!reports/bench-2026-06-18/*.md

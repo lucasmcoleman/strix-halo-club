@@ -1,0 +1,55 @@
+services:
+  shc-qwen36-27b-llamacpp-vulkan:
+    extends:
+      file: ../../engines/llamacpp/vulkan.yml
+      service: llamacpp-vulkan-base
+    container_name: shc-qwen36-27b-llamacpp-vulkan
+    ports:
+      - "4818:4818"
+    command:
+      - --model
+      - /models/unsloth/Qwen3.6-27B-MTP-GGUF/Qwen3.6-27B-Q4_K_M.gguf
+      - --mmproj
+      - /models/unsloth/Qwen3.6-27B-MTP-GGUF/mmproj-F32.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "4818"
+      - --alias
+      - unsloth/Qwen3.6-27B-MTP-GGUF
+      - --n-gpu-layers
+      - "99"
+      - --ctx-size
+      - "262144"
+      - --parallel
+      - "1"
+      # INHERITED: q8_0 KV vs f16 quality/speed never A/B tested (open-questions #3)
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      # MTP speculative decoding: n=3 per upstream blog benchmark (1.81x on this quant)
+      - --spec-type
+      - draft-mtp
+      - --spec-draft-n-max
+      - "3"
+      # Unsloth recommended sampling (non-thinking server mode)
+      - --temp
+      - "0.7"
+      - --top-p
+      - "0.8"
+      - --top-k
+      - "20"
+      - --min-p
+      - "0.00"
+      - --presence-penalty
+      - "1.5"
+      - --jinja
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://localhost:4818/health > /dev/null || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 300s

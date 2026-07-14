@@ -1,0 +1,16 @@
+{
+  "model": "qwen3.5-4b",
+  "model_path": "/server/ai/models/bartowski/Qwen_Qwen3.5-4B-GGUF/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+  "load_ms": 1652.9712677001953,
+  "ttft_ms": 185.9443187713623,
+  "decode_toks_per_s": 18.780186802762092,
+  "prompt_toks_per_s": 370.71362372567194,
+  "rss_mb": 1214.64453125,
+  "gtt_gb": 9.130287170410156,
+  "quality": {
+    "tool_call": "{\"function\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}",
+    "reasoning": "[thinking only]: Here's a thinking process that leads to the correct solution:\n\n1.  **Analyze the Request:**\n    *   **Given:** A train travels from point A to point B at $60$ km/h. It returns from B to A at $40$ km/h",
+    "json_extract": "[thinking only]: Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Input text: \"John Smith, age 34, works as a software engineer at Acme Corp in San Francisco. Contact: john.smith@acme.com, phone +1-415-555-0123",
+    "instruction": "[thinking only]: Thinking Process:\n\n1.  **Analyze the Request:**\n    *   Task: List exactly 5 programming languages.\n    *   Condition: The languages must support both functional and object-oriented (OOP) programming "
+  }
+}

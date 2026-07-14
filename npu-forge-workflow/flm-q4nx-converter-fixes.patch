@@ -1,0 +1,43 @@
+diff --git a/convert.py b/convert.py
+index 87d3125..c2318c4 100755
+--- a/convert.py
++++ b/convert.py
+@@ -105,6 +105,6 @@ if __name__ == "__main__":
+     
+     #sys.argv = ['convert.py', '-i', 'gemma4-2b-mmproj.gguf', '-o', 'unsloth-gemma4-2b-vision', '-t', 'vision']     
+     
+-    sys.argv = ['convert.py', '-i', 'gemma4-2b-mmproj.gguf', '-o', 'unsloth-gemma4-2b-audio', '-t', 'audio']         
+-    # sys.argv = ['convert.py', '-i', 'debug_gemma4e2b_model.gguf', '-o', 'debug-gemma4-2b-audio', '-t', 'audio', '-f', 'gemma4']           
++    # sys.argv = ['convert.py', '-i', 'gemma4-2b-mmproj.gguf', '-o', 'unsloth-gemma4-2b-audio', '-t', 'audio']
++    # sys.argv = ['convert.py', '-i', 'debug_gemma4e2b_model.gguf', '-o', 'debug-gemma4-2b-audio', '-t', 'audio', '-f', 'gemma4']
+     main()
+diff --git a/q4nx/models/gpt_oss.py b/q4nx/models/gpt_oss.py
+index 18ff949..0a6aed8 100644
+--- a/q4nx/models/gpt_oss.py
++++ b/q4nx/models/gpt_oss.py
+@@ -284,7 +284,10 @@ class GPTOSS(__Q4NX_Converter, model_arch=ModelArch.GPT_OSS):
+         #FIXME: token_embed.weight dequant to bf16? But use python for now???
+         safetensors_with_embed_tokens_weights = "model-00001-of-00001.safetensors"
+         if os.path.exists(safetensors_with_embed_tokens_weights):
+-            self.q4nx_tensors["model.embed_tokens.weight"] = load_file(safetensors_with_embed_tokens_weights)["model.embed_tokens.weight"]
++            old = self.q4nx_tensors["model.embed_tokens.weight"]
++            new = load_file(safetensors_with_embed_tokens_weights)["model.embed_tokens.weight"]
++            print(f"[DEBUG] Replacing embed_tokens: old type={type(old).__name__}, dtype={getattr(old,'dtype','?')}, shape={getattr(old,'shape','?')} -> new dtype={new.dtype}, shape={new.shape}")
++            self.q4nx_tensors["model.embed_tokens.weight"] = new
+         else:
+             print(f"[WARNING] {safetensors_with_embed_tokens_weights} not found. Skipping embed_tokens.weight replacement.")
+ 
+diff --git a/q4nx/models/qwen35.py b/q4nx/models/qwen35.py
+index bece70b..b19c00e 100644
+--- a/q4nx/models/qwen35.py
++++ b/q4nx/models/qwen35.py
+@@ -35,6 +35,9 @@ class Qwen35(__Q4NX_Converter, model_arch=ModelArch.QWEN35_4B):
+                 self.q4nx_tensors["lm_head.weight"] = self._pack(*unpacked, tensor_type=target_dtype)
+ 
+             for key, gguf_tensor in self.gguf_tensors.items():
++                if gguf_tensor.name not in self.forward_name_map:
++                    print(f"[SKIP] Unknown tensor (not in name_map, likely MTP/nextn head): {gguf_tensor.name}")
++                    continue
+                 target_dtype = gguf_tensor.get_used_quantization_type(self.tensor_q4nx_type_map[gguf_tensor.name])
+                 print(f"Processing tensor: {gguf_tensor.name} with type {gguf_tensor.tensor_type.name} -> {self.forward_name_map[gguf_tensor.name]} with dtype {target_dtype.name}")
+                 if "token_embd.weight" in gguf_tensor.name: # this should be bf16

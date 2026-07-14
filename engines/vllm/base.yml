@@ -1,0 +1,46 @@
+# Base service: vLLM on ROCm 7.2 (locally built image — see Dockerfile).
+# Recipes extend `vllm-base` and add container_name, ports, command, healthcheck.
+services:
+  vllm-base:
+    image: vllm-rocm72:local
+    restart: "no"
+    volumes:
+      - ${MODELS_DIR:-/server/ai/models}/vllm:/root/.cache/huggingface
+      - ${MODELS_DIR:-/server/ai/models}:/models:ro
+    environment:
+      - HF_HOME=/root/.cache/huggingface
+      - HUGGINGFACE_TOKEN=${HUGGINGFACE_TOKEN:-}
+      - AMD_VISIBLE_DEVICES=all
+      - HSA_XNACK=1
+      - ROCM_PATH=/opt/rocm
+      - PYTORCH_ROCM_ARCH=gfx1151
+      - VLLM_WORKER_MULTIPROC_METHOD=spawn
+      - VLLM_LOGGING_LEVEL=INFO
+      - NCCL_DEBUG=WARN
+      - TORCH_NCCL_ASYNC_ERROR_HANDLING=1
+    devices:
+      - /dev/kfd
+      - /dev/dri/renderD128
+    # NOTE: production used 109/108 which do NOT match this host (993/44).
+    # It worked anyway (vLLM container runs as root). Using host-correct GIDs
+    # here; recorded as open-questions #5.
+    group_add:
+      - "${RENDER_GID:-993}"
+      - "${VIDEO_GID:-44}"
+    cap_add:
+      - SYS_RESOURCE
+      - IPC_LOCK
+    security_opt:
+      - seccomp=unconfined
+      - no-new-privileges:true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ipc: host
+    shm_size: 16gb
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: "5"

@@ -1,0 +1,16 @@
+{
+  "model": "nex-n2-mini",
+  "model_path": "/server/ai/models/plunderstruck/Nex-N2-mini-ROCmFP4-GGUF/Nex-N2-mini-ROCmFP4-STRIX-embF16-imatrix-headQ6.gguf",
+  "load_ms": 3915.508985519409,
+  "ttft_ms": 375.02455711364746,
+  "decode_toks_per_s": 19.531036379289603,
+  "prompt_toks_per_s": 223.62248548938538,
+  "rss_mb": 1726.6796875,
+  "gtt_gb": 25.93206024169922,
+  "quality": {
+    "tool_call": "</think>\n\n{\"function\":\"get_weather\",\"arguments\":{\"city\":\"Tokyo\"}}",
+    "reasoning": "We need answer user asks simple math with reasoning. Need provide average speed harmonic mean. Need maybe explain distance arbitrary. Need be careful. Average speed total distance / total time. Let distance AB = d. Out time d/60, return d/40. Total dist 2d. Total time d(1/60+1/40)=d*(3/120? Actually 2/120+3/120=5/120=1/24) = d/24. avg=2d/(d/24)=48 km/h. Show reasoning. Need final concise.\n</think>\n\nLet the distance from A to B be \\(d\\) km.\n\n- Time from A to B: \\(\\frac{d}{60}\\) hours  \n- Time from B to A: \\(\\frac{d}{40}\\) hours  \n\nTotal distance for the round trip:\n\n\\[\n2d\n\\]\n\nTotal time:\n\n\\[\n\\frac{d}{60}+\\frac{d}{40}\n= d\\left(\\frac{1}{60}+\\frac{1}{40}\\right)\n= d\\left(\\frac{2+3}{120}\\right)\n= \\frac{d}{24}\n\\]\n\nAverage speed:\n\n\\[\n\\frac{\\text{total distance}}{\\text{total time}}\n= \\frac{2d}{d/24}\n= 48\n\\]\n\nSo the average speed for the round trip is:\n\n\\[\n\\boxed{48\\text{ km/h}}\n\\]",
+    "json_extract": "We need answer only valid JSON. Need extract. Need ensure no extra. Let's craft JSON object. Age numeric? Fields maybe age as number. phone as string. final only JSON.\n</think>\n\n{\"name\":\"John Smith\",\"age\":34,\"job_title\":\"software engineer\",\"company\":\"Acme Corp\",\"city\":\"San Francisco\",\"email\":\"john.smith@acme.com\",\"phone\":\"+1-415-555-0123\"}",
+    "instruction": "We need answer user asks list exactly 5 programming languages support both functional and object-oriented paradigms. Format numbered list. Need ensure exactly 5, numbered list. No extra. Could include Scala, JavaScript, Python, C#, Ruby maybe. All support both. Need \"exactly 5 programming languages\". final numbered list only.\n</think>\n\n1. Scala\n2. Python\n3. JavaScript\n4. Ruby\n5. C#"
+  }
+}

@@ -1,0 +1,40 @@
+# OQ#4 EXPERIMENT variant — challenges the three conservative INHERITED flags in
+# vllm.yml at once: gpu-memory-utilization 0.65→0.85, max-model-len 4096→16384,
+# and --enforce-eager removed (allows torch.compile; +~60s startup for ~3%+ throughput).
+# If this verifies + benches better than vllm.yml, the settings get promoted there
+# (after bisecting if anything is unstable).
+services:
+  shc-qwen35-27b-vllm-tuned:
+    extends:
+      file: ../../engines/vllm/base.yml
+      service: vllm-base
+    container_name: shc-qwen35-27b-vllm-tuned
+    ports:
+      - "4822:8000"
+    command:
+      - --model=cyankiwi/Qwen3.5-27B-AWQ-4bit
+      - --host=0.0.0.0
+      - --port=8000
+      - --dtype=float16
+      - --max-model-len=16384
+      - --tensor-parallel-size=1
+      - --gpu-memory-utilization=0.85
+      - --trust-remote-code
+      - --quantization=compressed-tensors
+      - --enable-auto-tool-choice
+      - --tool-call-parser=hermes
+      # Text-only mode — disables vision encoder profiling on this VL model
+      - --limit-mm-per-prompt
+      - '{"image":0,"video":0}'
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --no-verbose
+        - --tries=1
+        - --spider
+        - http://localhost:8000/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 600s

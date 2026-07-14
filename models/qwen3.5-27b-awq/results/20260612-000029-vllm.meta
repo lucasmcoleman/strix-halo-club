@@ -1,0 +1,5 @@
+date: 2026-06-12T00:00:29-04:00
+model: qwen3.5-27b-awq  variant: vllm
+kernel: 7.0.0-22-generic
+cmdline_gpu_relevant: iommu=pt amdgpu.lockup_timeout=60000 amdgpu.gpu_recovery=1
+ram_total_gb: 122

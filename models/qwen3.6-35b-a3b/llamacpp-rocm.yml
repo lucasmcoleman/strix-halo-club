@@ -1,0 +1,59 @@
+services:
+  shc-qwen36-35b-llamacpp-rocm:
+    extends:
+      file: ../../engines/llamacpp/rocm.yml
+      service: llamacpp-rocm-base
+    container_name: shc-qwen36-35b-llamacpp-rocm
+    ports:
+      - "4817:4817"
+    command:
+      - --model
+      - /models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-MXFP4_MOE.gguf
+      - --mmproj
+      - /models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/mmproj-F32.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "4817"
+      - --alias
+      - unsloth/Qwen3.6-35B-A3B-MTP-GGUF
+      - --n-gpu-layers
+      - "99"
+      - --ctx-size
+      - "262144"
+      # --parallel 1: production validated over np=2/np=4. np=2 gave +7% single-request but
+      # -19% concurrent aggregate — the A3B MoE is compute-bound on one GPU — and halves
+      # per-slot ctx. np=4 caused "exceeds context size" failures in long sessions.
+      - --parallel
+      - "1"
+      # INHERITED: q8_0 KV vs f16 quality/speed never A/B tested (open-questions #3)
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      # MTP speculative decoding: n=2 NOT n=3 — the MoE MTP head behaves differently
+      # from the dense 27B's; n=3 is the 27B setting
+      - --spec-type
+      - draft-mtp
+      - --spec-draft-n-max
+      - "2"
+      # Unsloth recommended sampling (non-thinking server mode)
+      - --temp
+      - "0.7"
+      - --top-p
+      - "0.8"
+      - --top-k
+      - "20"
+      - --min-p
+      - "0.00"
+      - --presence-penalty
+      - "1.5"
+      - --jinja
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://localhost:4817/health > /dev/null || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 300s

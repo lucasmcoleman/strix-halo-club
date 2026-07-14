@@ -1,0 +1,4 @@
+run,prompt_tokens,completion_tokens,wall_seconds,gen_tok_per_sec
+1,20,256,51.37,4.98
+2,20,256,43.76,5.85
+3,20,256,45.39,5.64

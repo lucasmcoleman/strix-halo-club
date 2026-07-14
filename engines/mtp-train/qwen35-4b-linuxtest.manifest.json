@@ -1,0 +1,18 @@
+{
+  "name": "qwen35-4b-linuxtest",
+  "source": "/server/ai/models/Qwen/Qwen3.5-4B",
+  "arch": "qwen3_5",
+  "arch_hint": "",
+  "quant": "Q4_K_M",
+  "gguf_file": "qwen35-4b-linuxtest.Q4_K_M.gguf",
+  "gguf_sha256": "62eb40691c0e5c9fc7fd1494efa914085351d7d0912096382dee1cc03228bb0f",
+  "gguf_size_bytes": 2783446752,
+  "tokenizer_json_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "timestamp": "2026-01-01T00:00:00Z",
+  "llama_cpp_dir": "/server/ai/strix-halo-club/engines/rocmfp4-llama-src",
+  "notes": [
+    "Ready for FLM_Q4NX_Converter on Windows (or Linux)",
+    "Run convert_q4nx.py from the FLM_Q4NX_Converter repo root",
+    "Place output dir in ~/.config/flm/models/<Name>-NPU2/ on Linux, or use flm register on Windows"
+  ]
+}

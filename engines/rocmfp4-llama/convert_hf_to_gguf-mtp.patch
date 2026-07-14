@@ -1,0 +1,42 @@
+diff --git a/convert_hf_to_gguf.py b/convert_hf_to_gguf.py
+index 8f217f66b..49a7d48a2 100755
+--- a/convert_hf_to_gguf.py
++++ b/convert_hf_to_gguf.py
+@@ -5622,7 +5622,14 @@ class _Qwen35MtpMixin:
+             n_layer = self.hparams["num_hidden_layers"]
+             if name.find("layers.") != -1:
+                 assert bid is not None
+-                name = name.replace(f"mtp.layers.{bid}", f"model.layers.{bid + n_layer}")
++                # bid here is the mtp-local layer index (0-based within MTP blocks).
++                # After renaming, the tensor belongs to absolute layer (bid + n_layer).
++                # Pass the absolute layer index as bid to super() so that Qwen2MoeModel's
++                # expert accumulation stores and retrieves tensors under the correct layer slot.
++                abs_bid = bid + n_layer
++                name = name.replace(f"mtp.layers.{bid}", f"model.layers.{abs_bid}")
++                yield from super().modify_tensors(data_torch, name, abs_bid)  # ty: ignore[unresolved-attribute]
++                return
+             else:
+                 remapper = {
+                     "mtp.fc":                    "model.layers.{bid}.eh_proj",
+@@ -14243,6 +14250,11 @@ def parse_args() -> argparse.Namespace:
+         help="Fuse gate_exps and up_exps tensors into a single gate_up_exps tensor for MoE models.",
+     )
+ 
++    parser.add_argument(
++        "--fp8-as-q8", action="store_true",
++        help="Convert FP8 tensors to Q8_0 instead of F16.",
++    )
++
+     parser.add_argument(
+         "--target-model-dir", type=str, default=None,
+         help=(
+@@ -14410,9 +14422,7 @@ def main() -> None:
+                                      small_first_shard=args.no_tensor_first_split,
+                                      remote_hf_model_id=hf_repo_id, disable_mistral_community_chat_template=disable_mistral_community_chat_template,
+                                      sentence_transformers_dense_modules=args.sentence_transformers_dense_modules,
+-                                     target_model_dir=Path(args.target_model_dir) if args.target_model_dir else None,
+                                      fuse_gate_up_exps=args.fuse_gate_up_exps,
+-                                     fp8_as_q8=args.fp8_as_q8,
+                                      )
+ 
+         if args.vocab_only:

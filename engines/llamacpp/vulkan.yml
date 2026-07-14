@@ -1,0 +1,39 @@
+# Base service: llama.cpp server, Vulkan (RADV) backend.
+# NOTE: upstream ghcr.io/ggml-org/llama.cpp:server-vulkan / :full-vulkan are BROKEN on
+# gfx1151 — GGML_BACKEND_DL=ON causes dlopen of libggml-vulkan.so to fail with undefined
+# symbols (glslc skew), silently falling back to CPU. This image is kyuz0's gfx1151
+# community build (built without GGML_BACKEND_DL); see docs/troubleshooting.md.
+# Vulkan needs only /dev/dri (no /dev/kfd, no HSA override).
+services:
+  llamacpp-vulkan-base:
+    image: docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv
+    restart: "no"
+    entrypoint: /usr/bin/llama-server
+    volumes:
+      - ${MODELS_DIR:-/server/ai/models}:/models:ro
+    environment:
+      # Engine-wide defaults (open-questions #10) — see rocm.yml for the story.
+      - LLAMA_ARG_FIT=off
+      - LLAMA_ARG_MMAP=0
+    devices:
+      - /dev/dri
+    group_add:
+      - "${RENDER_GID:-993}"
+      - "${VIDEO_GID:-44}"
+    cap_add:
+      - SYS_RESOURCE
+      - IPC_LOCK
+    security_opt:
+      - seccomp=unconfined
+      - no-new-privileges:true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ipc: host
+    shm_size: 8gb
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: "5"

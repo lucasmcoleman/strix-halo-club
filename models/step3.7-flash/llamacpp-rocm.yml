@@ -1,0 +1,96 @@
+# Step-3.7-Flash (unsloth UD-Q3_K_XL) via llama.cpp ROCm — gfx1151.
+# 198B-param MoE vision-language model, ~11B active/token, 256K context.
+# Quant choice rationale (2026-06-17): UD-Q3_K_XL (~89GB) is the largest quant
+# that fully GPU-offloads on the ~112GB GTT pool WITH a separate MTP draft head
+# + vision mmproj + full 256K context. Unsloth dynamic Q3_K_XL ~= standard Q4.
+# Hybrid attention (12/45 full, 33/45 sliding-window-512) keeps KV tiny: q8_0 KV
+# @256K ~= 6.5GB. See README.md in this directory.
+#
+# Arch support: llama.cpp server-rocm @ build 9592 (ac4cddeb0) ships the `step35`
+# arch handler (Step-3.7 declares model_type step3p5 internally) + `step3vl` mmproj.
+#
+# MTP: head ships SEPARATELY (official stepfun Step3.7-flash-mtp-Q8_0.gguf), unlike
+# the qwen3.6 recipe where MTP is embedded. Loaded as the draft model via
+# --spec-draft-model + --spec-type draft-mtp.
+services:
+  shc-step37-flash-llamacpp-rocm:
+    extends:
+      file: ../../engines/llamacpp/rocm.yml
+      service: llamacpp-rocm-base
+    container_name: shc-step37-flash-llamacpp-rocm
+    ports:
+      - "4811:4811"
+    command:
+      - --model
+      - /models/unsloth/Step-3.7-Flash-GGUF/UD-Q3_K_XL/Step-3.7-Flash-UD-Q3_K_XL-00001-of-00003.gguf
+      - --mmproj
+      - /models/unsloth/Step-3.7-Flash-GGUF/mmproj-F16.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "4811"
+      - --alias
+      - unsloth/Step-3.7-Flash-GGUF
+      - --n-gpu-layers
+      - "99"
+      # ctx-size REDUCED 262144→131072 2026-07-11 (OOM postmortem, container
+      # exited 2026-07-04): weights are 84.7GB; at 262144 the q8_0 KV + MTP
+      # draft pushed the total footprint too close to the 114GB GTT ceiling to
+      # leave real headroom, and a cudaMalloc for the weights alone failed
+      # with only ~83GB free (see your llama-swap config
+      # comment on this model for the eviction-side half of the fix). 131072
+      # keeps KV (hybrid attention, q8_0) proportionally smaller while still
+      # giving 128K usable context.
+      - --ctx-size
+      - "131072"
+      - --parallel
+      - "1"
+      # Card-recommended: flash-attn on + 2048 batch/ubatch. FA also makes the
+      # sliding-window (512) layers memory-efficient at long context.
+      - --flash-attn
+      - "on"
+      - --batch-size
+      - "2048"
+      - --ubatch-size
+      - "2048"
+      # q8_0 KV (engine convention; ~6.5GB @256K thanks to hybrid attention)
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      # MTP speculative decoding via SEPARATE draft head (official stepfun Q8_0).
+      # n-max=2 chosen by sweep 2026-06-17 (greedy, temp 0): peak 21.33 tok/s vs
+      # 18.55 no-MTP (+15%). n=3 20.0, n=4 16.3, n=5 14.9 — model reliably predicts
+      # only ~1 extra token (accepted plateaus ~340/600), so n>2 just wastes drafts.
+      # Draft fully on GPU. See README.md "MTP sweep".
+      - --spec-type
+      - draft-mtp
+      - --spec-draft-model
+      - /models/stepfun-ai/Step-3.7-Flash-GGUF/Step3.7-flash-mtp-Q8_0.gguf
+      - --spec-draft-n-max
+      - "2"
+      - --spec-draft-ngl
+      - "99"
+      # Draft KV defaults to f16 regardless of --cache-type-k/v (those only
+      # cover the main context). This draft is a real 3-block model, so at
+      # 256K its f16 KV is a few GiB — quantize it to match the main q8_0.
+      # (2026-07-06 audit; embedded-MTP models like the Qwen3.6 pair don't
+      # need this — their 1-layer nextn draft KV is negligible.)
+      - --spec-draft-type-k
+      - q8_0
+      - --spec-draft-type-v
+      - q8_0
+      # Card-recommended sampling: temp 1.0. Reasoning level (low/medium/high)
+      # is selected per-request via the chat template (served through --jinja).
+      - --temp
+      - "1.0"
+      - --jinja
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://localhost:4811/health > /dev/null || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      # ~93GB to cold-load from disk before /health goes green
+      start_period: 600s

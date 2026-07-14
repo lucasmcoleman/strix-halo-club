@@ -1,0 +1,38 @@
+services:
+  shc-qwen35-27b-vllm:
+    extends:
+      file: ../../engines/vllm/base.yml
+      service: vllm-base
+    container_name: shc-qwen35-27b-vllm
+    ports:
+      - "4813:8000"
+    command:
+      # AWQ INT4 — 18.5GiB vs 50.3GiB bf16 → ~10 tok/s vs ~3.3 tok/s (production observation)
+      - --model=cyankiwi/Qwen3.5-27B-AWQ-4bit
+      - --host=0.0.0.0
+      - --port=8000
+      - --dtype=float16
+      # INHERITED: max-model-len / gpu-memory-utilization / enforce-eager untested (open-questions #4)
+      - --max-model-len=4096
+      - --tensor-parallel-size=1
+      - --gpu-memory-utilization=0.65
+      - --trust-remote-code
+      - --enforce-eager
+      - --quantization=compressed-tensors
+      - --enable-auto-tool-choice
+      - --tool-call-parser=hermes
+      # Text-only mode — disables vision encoder profiling on this VL model
+      - --limit-mm-per-prompt
+      - '{"image":0,"video":0}'
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --no-verbose
+        - --tries=1
+        - --spider
+        - http://localhost:8000/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s

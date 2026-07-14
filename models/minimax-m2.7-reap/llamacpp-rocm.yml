@@ -1,0 +1,62 @@
+# MiniMax-M2.7-REAP-139B-A10B (mradermacher i1-Q4_K_M) via llama.cpp ROCm — gfx1151.
+# REAP-pruned MiniMax-M2.7: 139B total / ~10B active MoE (154 experts, top-8),
+# text-only, 62 layers, full-attention GQA (8 KV heads). model_type minimax_m2
+# (MiniMaxM2ForCausalLM) — loads under llama.cpp's `minimax_m2` arch handler.
+#
+# Quant/context choice (2026-06-17): Q4_K_M (~84GB) @ 128K. Unlike Step-3.7, this
+# model is FULL-attention (no sliding-window), so KV is expensive: q8_0 KV @128K
+# ~= 16GB. Footprint @128K ~= 84 + 16 + ~4 buffers ~= 104GB, inside the ~112GB
+# GTT pool with margin. Native ctx is 192K but full 192K (+24GB KV) would push
+# past budget at this quant — 128K is the "balance" pick. See README.md.
+#
+# No MTP head and no vision in this repo: straight decode, text-only.
+services:
+  shc-minimax-m27-reap-llamacpp-rocm:
+    extends:
+      file: ../../engines/llamacpp/rocm.yml
+      service: llamacpp-rocm-base
+    container_name: shc-minimax-m27-reap-llamacpp-rocm
+    ports:
+      - "4812:4812"
+    command:
+      - --model
+      - /models/mradermacher/m51Lab-MiniMax-M2.7-REAP-139B-A10B-i1-GGUF/m51Lab-MiniMax-M2.7-REAP-139B-A10B.i1-Q4_K_M.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "4812"
+      - --alias
+      - mradermacher/m51Lab-MiniMax-M2.7-REAP-139B-A10B-i1-GGUF
+      - --n-gpu-layers
+      - "99"
+      - --ctx-size
+      - "131072"
+      - --parallel
+      - "1"
+      - --flash-attn
+      - "on"
+      - --batch-size
+      - "2048"
+      - --ubatch-size
+      - "2048"
+      # q8_0 KV — full attention means KV dominates headroom (~16GB @128K)
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      # MiniMax-M2.7 recommended sampling (model card)
+      - --temp
+      - "1.0"
+      - --top-p
+      - "0.95"
+      - --top-k
+      - "40"
+      - --jinja
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://localhost:4812/health > /dev/null || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 600s

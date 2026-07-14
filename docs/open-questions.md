@@ -1,0 +1,69 @@
+# Open questions — inherited settings awaiting A/B data
+
+The baseline-skepticism worklist. Each entry: hypothesis, test, then move the
+verdict into the relevant doc/recipe and check it off.
+
+1. **HSA_OVERRIDE_GFX_VERSION=11.5.1 still needed?** Current ROCm 7.2 images may
+   know gfx1151 natively. Test: qwen3.6-27b/llamacpp-rocm verify+bench with the
+   env var removed.
+   **RESOLVED 2026-06-11**: NOT required — full-rocm image (build ac4cddeb0) recognises
+   gfx1151 natively without the spoof. Both arms ran on ROCm/GPU. Arm A (with):
+   pp512=292.1 tok/s, tg128=11.7 tok/s; Arm B (without): pp512=286.2 tok/s,
+   tg128=11.0 tok/s (tg stddev 0.68 vs 0.05). Delta is small (~2% pp, ~6% tg) but
+   Arm B showed higher variance, so the var is KEPT in rocm.yml as a harmless stabiliser
+   with an updated comment. vllm/base.yml untouched (untested there).
+2. **ROCm vs Vulkan per model.** llm-tracker says Vulkan often wins. Test:
+   bench.sh both variants of qwen3.6-27b; repeat per new model.
+   **qwen3.6-27b verdict (2026-06-12)**: Vulkan wins on tg128 at all depths (+2%–+21%)
+   and dominates pp512 at high context (depth 32768: Vulkan 113 vs ROCm 43 tok/s, +165%).
+   ROCm only leads on pp512@depth0 (296 vs 186, +59%). Use Vulkan for long-context.
+3. **KV cache q8_0 vs f16.** Speed/memory vs quality at 262K ctx. Test: bench both;
+   spot-check long-context recall.
+4. **vLLM conservative flags.** gpu-memory-utilization 0.65 (why not 0.85+ on
+   unified memory?), max-model-len=4096, enforce-eager. Test: raise each
+   individually on qwen3.5-27b-awq, watch stability + tok/s.
+5. **group_add GIDs needed at all for root containers?** Production ran with wrong
+   GIDs (109/108) and worked. Test: drop group_add from one recipe, observe.
+6. **Kernel cmdline: amd_iommu=off, amdgpu.gttsize.** Community advice, untested
+   here. Test: bench before/after toggling (requires reboots — batch it).
+7. **MTP speculative decoding on Vulkan.** Does --spec-type draft-mtp work/help
+   on the Vulkan backend? Test: qwen3.6-27b/llamacpp-vulkan with and without.
+   **Verdict (2026-06-12)**: MTP (`--spec-type draft-mtp --spec-draft-n-max 3`) works
+   correctly on Vulkan with the kyuz0 image. No startup errors, verify passed cleanly.
+   Speed benefit vs. no-MTP not A/B tested on Vulkan (bench.sh uses llama-bench which
+   doesn't exercise MTP paths).
+8. **LLAMA_HIP_UMA / unified-memory env flags.** Ollama config carries
+   LLAMA_HIP_UMA=1; upstream llama.cpp images may not honor it. Test: document
+   actual allocation behavior (GTT vs VRAM) per backend.
+9. **Working Vulkan container source.** Upstream llama.cpp Vulkan images are
+   broken (see troubleshooting). Candidates: wait for upstream fix; kyuz0
+   amd-strix-halo-toolboxes images; build locally from llama.cpp source with
+   bundled shaders. Test: swap image in engines/llamacpp/vulkan.yml, re-verify —
+   verify.sh now catches CPU fallback. Blocks #2 and #7.
+   **RESOLVED (2026-06-12)**: `docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv`
+   works. Root cause: upstream `GGML_BACKEND_DL=ON` + glslc skew (upstream issue #17414).
+   kyuz0 build uses `GGML_BACKEND_DL=OFF`, RADV gfx1151 confirmed in llama-bench GPU info.
+   engines/llamacpp/vulkan.yml updated; unblocks #2 (answered) and #7 (answered).
+10. **Should `--fit off` + `--no-mmap` be default for all llamacpp recipes?**
+    Found 2026-06-12 on gpt-oss-120b (60GB MoE): default `--fit on` hung >60 min
+    in "fitting params to device memory" (one core spinning, no progress), and the
+    mmap load path degenerated to ~30MB/s small random reads. With `--fit off` +
+    `--no-mmap` the (page-cache-warm) load completed in 30s. qwen3.6-27b (17GB)
+    loads fine with defaults, so this may be size- or MoE-dependent. Test: A/B
+    cold-load time per recipe with each flag independently; if --no-mmap wins
+    broadly, move both into the engine base instead of per-recipe overlays.
+11. **Lemonade wrapper bugs on Linux — fixed upstream?** Found 2026-06-18: broken
+    model pulls, tool-calling not passed through to FLM, `lemonade unload` leaking
+    its llama.cpp backend (see docs/npu.md). All reproduced on Lemonade 10.2.0 +
+    FLM 0.9.41. Test: retry all three on each new Lemonade release; if fixed,
+    soften the "not recommended" verdict in docs/npu.md and engines/lemonade/.
+12. **Linux `flm register` command.** Custom Q4NX models need a manual
+    model_list.json edit (npu-forge-workflow/register_flm_model.py). Watch
+    FastFlowLM releases for a native register/import CLI; switch the workflow
+    when it lands.
+13. **Remote-draft speculative decoding — revisit when llama.cpp #15189 merges.**
+    The CPU-draft + vLLM-verifier coordinator works (84% acceptance, provably
+    coherent) but nets 0.51× because `prompt_logprobs` disables vLLM's prefix
+    cache (reports/overnight-2026-06-22/PHASE2-coordinator.md). A cached
+    echo+logprobs verifier (llama.cpp PR #15189) would likely flip it to a real
+    speedup. Test: re-run the coordinator against llama-server once merged.
