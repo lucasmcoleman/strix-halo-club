@@ -47,16 +47,28 @@ MODEL="${MODEL:-$MODEL_DIR/Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NE
 MMPROJ="${MMPROJ:-$MODEL_DIR/mmproj-F32.gguf}"
 BIN="${ROCMFP4_BIN:-$REPO_ROOT/engines/rocmfp4-llama-src/build-strix-rocmfp4/bin/llama-server}"
 
+# Speculative decoding is on by default; the stock.conf variant sets
+# FABLE_MTP=off so scripts/ab.sh can serve the plain quant through this same
+# script. Draft KV types only apply when a draft model is loaded.
+# With FABLE_MTP unset the argument list is identical to the long-serving
+# production form; do not let the stock path change the default path.
+SPEC_ARGS=()
+if [[ "${FABLE_MTP:-on}" == "on" ]]; then
+  SPEC_ARGS=(-md "$MODEL"
+             --spec-type draft-mtp
+             --spec-draft-n-max "${SPEC_N:-2}"
+             -ctkd q8_0 -ctvd q8_0)
+fi
+
 exec "$BIN" \
     -m "$MODEL" \
     --mmproj "$MMPROJ" \
-    -md "$MODEL" --spec-type draft-mtp --spec-draft-n-max 2 \
+    "${SPEC_ARGS[@]}" \
     -ngl 99 \
     -c 131072 \
     --parallel 1 \
     --flash-attn on \
     --cache-type-k q8_0 --cache-type-v q8_0 \
-    -ctkd q8_0 -ctvd q8_0 \
     --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --repeat-penalty 1.0 \
     --jinja \
     --host 127.0.0.1 --port 4821
