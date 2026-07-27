@@ -1,51 +1,59 @@
-# fable-fusion-711 -- DavidAU Qwen3.6-27B Fable-Fusion-711 Uncensored Heretic (MTP, Q8_0)
+# fable-fusion-711 -- DavidAU Qwen3.6-27B Fable-Fusion-711 Uncensored Heretic (MTP, Q6_K)
 
-Qwen3.6-27B finetune, NEO IMATRIX quant, Q8_0, with an embedded MTP
+Qwen3.6-27B finetune, NEO IMATRIX quant, Q6_K, with an embedded MTP
 speculative-decoding head. Vision-capable via `mmproj-F32.gguf`.
 
 - HF: `DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-NEO-MAX-MTP-GGUF`
-- Model file: `Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-MTP-Q8_0.gguf` (28.16 GB)
+- Model file: `Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-MTP-Q6_K.gguf` (22.38 GB)
 - Port: 4821 (llama-swap host process), alias `fable-fusion-711`
 - Engine: shared strix ROCm build, `engines/rocmfp4-llama-src/build-strix-rocmfp4/bin/llama-server`
 
-## MTP vs non-MTP decision (2026-07-25)
+## MTP vs stock decision (Q6_K, 2026-07-27)
 
-Both the MTP and non-MTP Q8_0 quants were downloaded and A/B benched on this
-host. The MTP GGUF carries `nextn_predict_layers`; the non-MTP sibling does not.
+Both the MTP and stock Q6_K quants were downloaded and A/B benched. The MTP GGUF
+carries `nextn_predict_layers`; the stock sibling does not.
 
-DavidAU's stated rule: draft acceptance below 50% (at 2 predicted tokens) means
-the regular GGUF is faster. Measured at `--spec-draft-n-max 2`:
+Arms were INTERLEAVED, one run each per cycle, for 4 cycles, alternating which
+arm ran first, with a cooldown to 70C before every server start. Sequential A/B
+is not trustworthy on this host (see the warning below).
 
-| Run | Accepted / drafted | Acceptance |
-|---|---|---|
-| A | 504 / 562 | 89.7% |
-| B | 490 / 541 | 90.6% |
+| Cycle | MTP GEN tok/s | Stock GEN tok/s | Winner |
+|---|---:|---:|---|
+| 1 | 6.27 | 5.83 | MTP +7.5% |
+| 2 | 8.10 | 6.00 | MTP +35% |
+| 3 | 7.63 | 5.71 | MTP +34% |
+| 4 | 6.22 | 6.40 | stock +2.8% |
+| **mean** | **7.05** (sd 0.96) | **5.99** (sd 0.30) | **MTP 1.18x** |
 
-At ~90% acceptance the MTP quant wins clearly. The non-MTP Q8_0 file was deleted
-after the clean re-bench below.
+Draft acceptance held at 90.8 to 91.8% across all MTP runs. Footprint: MTP 56 to
+58GB resident, stock 33 to 34GB, both at `-c 131072`. The stock file was deleted
+after this result.
 
-## Clean re-bench, idle GPU (2026-07-26, authoritative)
+MTP is faster on average and won 3 of the 4 paired cycles, but it is markedly
+less consistent (sd 0.96 against 0.30). Its 8.10 peak matches what the Q8_0 build
+reached, which suggests roughly 7.6 to 8.1 tok/s is the real MTP rate when the
+host is not heat soaked.
 
-3 canonical runs each, warm-up discarded, upstream-request count captured per phase;
-a nonzero count means that phase is contaminated and its tok/s is not usable.
+### Why Q6_K and not Q8_0
 
-| Config | GEN tok/s | Mean | Interference | Usable |
-|---|---|---:|---:|---|
-| MTP n=2 | 7.27 / 7.29 / 7.38 | **7.31** | 0 | yes |
-| MTP n=3 | 6.20 / 6.69 / 7.51 | n/a | 8 | no |
-| non-MTP | 5.60 / 5.58 / 5.57 | **5.58** | 0 | yes |
+Q8_0 was benched first and was faster (7.31 tok/s), but `-md <same file>` loads
+the model twice, so Q8_0 needed about 84GB resident and only fit on an otherwise
+quiet host; it OOMed once at load. Q6_K costs about 56GB for roughly the same
+MTP rate, which is why it replaced Q8_0 here.
 
-**MTP n=2 is about 1.31x faster than the plain quant.** The MTP result is the
-stronger of the two: it was measured with less free memory (30 GB, another model
-resident) than the clean non-MTP run (82 GB), and still won.
+### Warning: do not run a sequential A/B on this host
 
-Ceiling context: ~29.8 GB per token-pass against ~256 GB/s gives a ~8.6 tok/s
-single-token ceiling. Plain decoding reaches ~65% of it, MTP ~85%. Both sane.
+A sequential run of this same Q6_K pair (all MTP runs, then all stock runs)
+reported 6.21 against 6.00 and concluded "within noise". That was an artifact:
+Tctl was 89C when the first arm started and 96.8C by the second, so the second
+arm inherited a heat-soaked host. One stock run in that batch also showed pp of
+27 tok/s against 84 on its siblings. Interleave the arms and cool between them,
+or the thermal drift will exceed the effect being measured.
 
-An earlier contended A/B suggested the two variants were within noise. That was a
-methodology fault, not a real result: serving directly on a scratch port does not
-trigger llama-swap group eviction, so an idle resident model stayed put and
-handicapped whichever arm ran beside it.
+A second methodology trap, found earlier on the Q8_0 pair: serving directly on a
+scratch port does NOT trigger llama-swap group eviction, so an idle resident
+model stays put and silently handicaps whichever arm runs beside it. Check free
+memory per arm, not just at the start of the session.
 
 ## Sampler (load bearing)
 

@@ -68,13 +68,24 @@ verdict into the relevant doc/recipe and check it off.
     echo+logprobs verifier (llama.cpp PR #15189) would likely flip it to a real
     speedup. Test: re-run the coordinator against llama-server once merged.
 14. **fable-fusion-711: is `--spec-draft-n-max 3` better than the deployed 2?**
-    The recipe ships n=2, which is the value DavidAU's model card states its
-    acceptance guidance against and the only value measured cleanly here (7.31
-    tok/s, 0 interference, 88.4 to 92.2% acceptance). An n=3 arm was run on
-    2026-07-26 but 8 upstream requests landed during it, so its 6.20/6.69/7.51
-    spread is unusable; its best run does hint at parity or better. The sibling
-    qwen3.6-27b recipe uses 3. Test: re-run n=2 and n=3 back to back on an idle
-    GPU, 3 canonical runs each, and compare with the interference count at 0.
+    The recipe ships n=2, the value DavidAU's model card states its acceptance
+    guidance against and the only value measured cleanly. An n=3 arm run on
+    2026-07-26 (on the since-replaced Q8_0 quant) was contaminated by 8 upstream
+    requests, so its 6.20/6.69/7.51 spread is unusable, though its best run hints
+    at parity or better. The sibling qwen3.6-27b recipe uses 3. Test: n=2 against
+    n=3 on Q6_K, INTERLEAVED with a thermal cooldown per arm (see OQ#16), 4
+    cycles, interference count 0.
+16. **Thermal drift invalidates sequential A/B on this host.** Found 2026-07-27
+    while comparing the fable-fusion-711 MTP and stock quants. Running all of one
+    arm then all of the other reported 6.21 against 6.00 ("within noise"); the
+    same pair interleaved with a cooldown to 70C before each server start
+    reported 7.05 against 5.99, a 1.18x win for MTP in 3 of 4 paired cycles. Tctl
+    was 89C at the first arm's start and 96.8C by the second, and one run showed
+    pp of 27 tok/s against 84 on its siblings. Any A/B on this host that compares
+    arms measured minutes apart under sustained load is suspect. Test/practice:
+    interleave arms one run at a time, alternate which arm leads each cycle, cool
+    to a fixed floor before every server start, and report per-cycle pairs rather
+    than only the means.
 15. **laguna-s21: is the 256K lane usable, and what does it cost?**
     The recipe serves the vendor's validated 131072 safe lane. The model
     advertises 262144, but the runtime marks that lane experimental: it has not

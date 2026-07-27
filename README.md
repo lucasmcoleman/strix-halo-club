@@ -64,8 +64,8 @@ Key results on this hardware:
 | [qwopus-mq-q5](models/qwopus-mq-q5/) | serve (native) | verified† | custom ROCmFPX MQ-Q5 quant; 1.46x MTP speedup, ~14.8 tok/s |
 | [thinkingcap-mq-q5](models/thinkingcap-mq-q5/) | serve (native) | verified† | MTP and vision in one server; ~15 tok/s tg |
 | [qwen3.5-4b](models/qwen3.5-4b/) | serve (native) | benchmarked‡ | fast driver: 1.7s cold load, 186ms TTFT, ~18.8 tok/s |
-| [laguna-s21](models/laguna-s21/) | serve (native) | verified† | 118B/A8B MoE (ROCmFP4) on a Vulkan runtime, 128K ctx; 29.4 tok/s gen, 88.5 tok/s pp |
-| [fable-fusion-711](models/fable-fusion-711/) | serve (native) | verified† | Qwen3.6-27B Q8_0 with embedded MTP; 7.31 tok/s, 1.31x over the plain quant |
+| [laguna-s21](models/laguna-s21/) | serve (native) | benchmarked | 118B/A8B MoE (ROCmFP4) on a Vulkan runtime, 128K ctx; ~27.4 tok/s probe, 29.4 tok/s gen |
+| [fable-fusion-711](models/fable-fusion-711/) | serve (native) | benchmarked | Qwen3.6-27B Q6_K with embedded MTP; ~6.8 tok/s probe, 1.18x over the stock quant |
 | [qwen3.5-27b-awq](models/qwen3.5-27b-awq/) | vllm | benchmarked | ~5.6 tok/s (gen) |
 | [qwen3.5-27b-awq](models/qwen3.5-27b-awq/) | vllm-tuned | draft | OQ#4 experiment, not yet run |
 | [deepseek-v4-flash](models/deepseek-v4-flash/) | native (ds4) | benchmarked | ~7.3 tok/s (gen) |
