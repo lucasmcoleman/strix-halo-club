@@ -7,11 +7,14 @@
 # the non-MTP sibling has none). 22.38 GB. Vision via mmproj-F32.
 # HF: DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-NEO-MAX-MTP-GGUF
 #
-# WHY THE MTP VARIANT: benched against the non-MTP Q6_K sibling 2026-07-27 with
-# INTERLEAVED arms and a thermal cooldown before every server start (4 cycles,
-# alternating which arm ran first). MTP mean 7.05 tok/s vs stock 5.99, i.e. 1.18x,
-# winning 3 of 4 paired cycles; draft acceptance held at ~91%. The non-MTP file
-# was deleted after that result.
+# WHY THE MTP VARIANT (provisional, see README): benched against the non-MTP
+# Q6_K sibling 2026-07-27, interleaved with a thermal cooldown, 4 cycles. MTP
+# mean 7.05 tok/s vs stock 5.99, but a paired t-test on the per-cycle
+# differences gives t(3)=1.92 against a critical 3.182 and a 95% CI of
+# (-0.71, +2.85) that includes zero. The speed advantage is NOT established at
+# n=4; it was briefly written up as a "1.18x win", which was an over-read of the
+# mean. Draft acceptance (90.8 to 91.8%) is solid and not in dispute.
+# Settle it with: scripts/ab.sh, 8 or more cycles.
 #
 # Do NOT trust a sequential A/B on this box: running all of one arm and then all
 # of the other confounds arm with heat soak. A sequential run of this same pair

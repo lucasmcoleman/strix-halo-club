@@ -8,31 +8,38 @@ speculative-decoding head. Vision-capable via `mmproj-F32.gguf`.
 - Port: 4821 (llama-swap host process), alias `fable-fusion-711`
 - Engine: shared strix ROCm build, `engines/rocmfp4-llama-src/build-strix-rocmfp4/bin/llama-server`
 
-## MTP vs stock decision (Q6_K, 2026-07-27)
+## MTP vs stock: NOT ESTABLISHED (Q6_K, 2026-07-27)
 
-Both the MTP and stock Q6_K quants were downloaded and A/B benched. The MTP GGUF
-carries `nextn_predict_layers`; the stock sibling does not.
+Status: **open**. The MTP quant is what the recipe currently serves, but the
+claim that it is faster than the stock quant does not survive its own statistics.
 
-Arms were INTERLEAVED, one run each per cycle, for 4 cycles, alternating which
-arm ran first, with a cooldown to 70C before every server start. Sequential A/B
-is not trustworthy on this host (see the warning below).
+Arms were interleaved, one run each per cycle, 4 cycles, alternating which arm
+led, cooling to 70C before every server start.
 
-| Cycle | MTP GEN tok/s | Stock GEN tok/s | Winner |
-|---|---:|---:|---|
-| 1 | 6.27 | 5.83 | MTP +7.5% |
-| 2 | 8.10 | 6.00 | MTP +35% |
-| 3 | 7.63 | 5.71 | MTP +34% |
-| 4 | 6.22 | 6.40 | stock +2.8% |
-| **mean** | **7.05** (sd 0.96) | **5.99** (sd 0.30) | **MTP 1.18x** |
+| Cycle | MTP | Stock | Difference |
+|---|---:|---:|---:|
+| 1 | 6.27 | 5.83 | +0.44 |
+| 2 | 8.10 | 6.00 | +2.10 |
+| 3 | 7.63 | 5.71 | +1.92 |
+| 4 | 6.22 | 6.40 | -0.18 |
+| mean | 7.05 (sd 0.96) | 5.99 (sd 0.30) | +1.07 |
 
-Draft acceptance held at 90.8 to 91.8% across all MTP runs. Footprint: MTP 56 to
-58GB resident, stock 33 to 34GB, both at `-c 131072`. The stock file was deleted
-after this result.
+A paired t-test on the per-cycle differences gives t(3) = 1.92 against a critical
+value of 3.182, a 95% CI of (-0.71, +2.85) which includes zero, and a sign test
+of 3 wins in 4 at p = 0.625. **The effect is not established at n = 4.** The MTP
+arm is also unstable on its own terms (cv 13.5%, range 6.22 to 8.10).
 
-MTP is faster on average and won 3 of the 4 paired cycles, but it is markedly
-less consistent (sd 0.96 against 0.30). Its 8.10 peak matches what the Q8_0 build
-reached, which suggests roughly 7.6 to 8.1 tok/s is the real MTP rate when the
-host is not heat soaked.
+This was initially written up here as a "1.18x win" on the strength of the mean
+difference alone. That was wrong, and `scripts/ab.sh` now refuses to emit a
+verdict in this situation (`ab_verdict_paired` in `scripts/lib.sh`, calibrated
+against exactly this dataset).
+
+Draft acceptance is solid and not in dispute: 90.8 to 91.8% across all MTP runs.
+Footprint: MTP 56 to 58GB resident against stock 33 to 34GB at `-c 131072`, which
+is a real and measured difference regardless of the speed question.
+
+To settle it: `scripts/ab.sh fable-fusion-711 serve <stock-recipe> serve 8`, or
+reduce per-run noise. 8 or more cycles is the reasonable target.
 
 ### Why Q6_K and not Q8_0
 

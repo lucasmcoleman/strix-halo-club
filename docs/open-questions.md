@@ -67,6 +67,16 @@ verdict into the relevant doc/recipe and check it off.
     cache (reports/overnight-2026-06-22/PHASE2-coordinator.md). A cached
     echo+logprobs verifier (llama.cpp PR #15189) would likely flip it to a real
     speedup. Test: re-run the coordinator against llama-server once merged.
+17. **fable-fusion-711: is the MTP quant actually faster than the stock quant?**
+    UNRESOLVED. An interleaved 4-cycle run on 2026-07-27 gave MTP 7.05 tok/s
+    against stock 5.99, but the paired t-test on per-cycle differences is
+    t(3) = 1.92 against a critical 3.182, 95% CI (-0.71, +2.85) including zero,
+    sign test 3 of 4 at p = 0.625. The MTP arm is itself unstable (cv 13.5%,
+    range 6.22 to 8.10). What IS established: draft acceptance 90.8 to 91.8%,
+    and a footprint difference of 56 to 58GB against 33 to 34GB at -c 131072.
+    Test: `scripts/ab.sh` with 8 or more cycles, or reduce per-run noise first.
+    The recipe currently serves the MTP quant on the strength of acceptance and
+    the unresolved-but-positive mean, not on a demonstrated speed win.
 14. **fable-fusion-711: is `--spec-draft-n-max 3` better than the deployed 2?**
     The recipe ships n=2, the value DavidAU's model card states its acceptance
     guidance against and the only value measured cleanly. An n=3 arm run on
@@ -79,7 +89,7 @@ verdict into the relevant doc/recipe and check it off.
     while comparing the fable-fusion-711 MTP and stock quants. Running all of one
     arm then all of the other reported 6.21 against 6.00 ("within noise"); the
     same pair interleaved with a cooldown to 70C before each server start
-    reported 7.05 against 5.99, a 1.18x win for MTP in 3 of 4 paired cycles. Tctl
+    reported 7.05 against 5.99, with MTP leading in 3 of 4 paired cycles. Tctl
     was 89C at the first arm's start and 96.8C by the second, and one run showed
     pp of 27 tok/s against 84 on its siblings. Any A/B on this host that compares
     arms measured minutes apart under sustained load is suspect. Test/practice:

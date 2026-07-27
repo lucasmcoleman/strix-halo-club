@@ -90,6 +90,11 @@ print(f"{i},{pt},{ct},{wall:.2f},{ct/wall:.2f}")
 ' "$i" "$T0" "$T1" >> "$OUT.csv"
   done
   cat "$OUT.csv"
+  # Stability of the probe itself. A wide spread here means the host was not
+  # controlled during the run (heat soak, a resident model, background traffic),
+  # so the mean is not a number to quote or to compare against another run.
+  warn_if_unstable "$MODEL/$VARIANT gen_tok_per_sec" 10 \
+    $(awk -F, 'NR>1 {print $5}' "$OUT.csv")
   [[ "$TYPE" != "external" ]] && "$REPO_ROOT/scripts/launch.sh" "$MODEL" "$VARIANT" down
 fi
 c_green "Results: $OUT.csv (+ .meta)"
