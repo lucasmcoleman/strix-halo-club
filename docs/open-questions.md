@@ -67,3 +67,19 @@ verdict into the relevant doc/recipe and check it off.
     cache (reports/overnight-2026-06-22/PHASE2-coordinator.md). A cached
     echo+logprobs verifier (llama.cpp PR #15189) would likely flip it to a real
     speedup. Test: re-run the coordinator against llama-server once merged.
+14. **fable-fusion-711: is `--spec-draft-n-max 3` better than the deployed 2?**
+    The recipe ships n=2, which is the value DavidAU's model card states its
+    acceptance guidance against and the only value measured cleanly here (7.31
+    tok/s, 0 interference, 88.4 to 92.2% acceptance). An n=3 arm was run on
+    2026-07-26 but 8 upstream requests landed during it, so its 6.20/6.69/7.51
+    spread is unusable; its best run does hint at parity or better. The sibling
+    qwen3.6-27b recipe uses 3. Test: re-run n=2 and n=3 back to back on an idle
+    GPU, 3 canonical runs each, and compare with the interference count at 0.
+15. **laguna-s21: is the 256K lane usable, and what does it cost?**
+    The recipe serves the vendor's validated 131072 safe lane. The model
+    advertises 262144, but the runtime marks that lane experimental: it has not
+    passed the vendor's full-depth prefill, multi-turn, and cache-replay gates,
+    and the first runtime release could lose the Vulkan device during deep Flash
+    Attention prefill on RADV. Test: `STABILITY_MODE=performance` with a
+    full-depth 256K prefill, watching for DeviceLost and measuring the tok/s and
+    KV cost against the 29.4 tok/s measured at 128K.

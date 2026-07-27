@@ -19,6 +19,7 @@ engines/mtp-train/checkpoints*/
 # models/qwen3-tts/README.md for clone instructions)
 engines/rocmfp4-llama-src/
 engines/rocmfpx-src/
+engines/rocmfpx-laguna-src/
 models/qwen3-tts/.build/
 
 # host-specific compose overrides (attach to your own docker networks etc.)
