@@ -1,0 +1,48 @@
+# Qwen3-Reranker-8B (Voodisss/Qwen3-Reranker-8B-GGUF-llama_cpp, Q8_0) via llama.cpp
+# ROCm — gfx1151. Serves the Cohere-style /v1/rerank endpoint for OpenWebUI RAG,
+# routed through LiteLLM's `infinity/rerank` provider.
+#
+# This is a plain llama.cpp GGUF (no ROCmFP4/MTP special-casing), so it uses the
+# same shared ghcr.io/ggml-org/llama.cpp:server-rocm engine as the MiniMax/Step3.7
+# recipes rather than a custom serve.sh. Most community GGUF conversions of
+# Qwen3-Reranker are broken (missing the cls.output.weight classifier tensor —
+# see ggml-org/llama.cpp#16407); this repo's conversion was verified working by
+# its author (README shows real relevance scores, not 4.5e-23 garbage). --pooling
+# rank + --embedding are required for the classifier head to activate; without
+# --reranking the /v1/rerank route isn't registered at all.
+#
+# 7.49GB Q8_0 — tiny relative to everything else in gpu-exclusive-heavy, fast
+# load/unload. Added to that group since it shares the single GPU.
+services:
+  shc-qwen3-reranker-8b-llamacpp-rocm:
+    extends:
+      file: ../../engines/llamacpp/rocm.yml
+      service: llamacpp-rocm-base
+    container_name: shc-qwen3-reranker-8b-llamacpp-rocm
+    ports:
+      - "4818:4818"
+    command:
+      - --model
+      - /models/Voodisss/Qwen3-Reranker-8B-GGUF-llama_cpp/Qwen3-Reranker-8B.Q8_0.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "4818"
+      - --alias
+      - Voodisss/Qwen3-Reranker-8B-GGUF-llama_cpp
+      - --n-gpu-layers
+      - "99"
+      - --ctx-size
+      - "8192"
+      - --reranking
+      - --pooling
+      - rank
+      - --embedding
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "curl -fsS http://localhost:4818/health > /dev/null || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
