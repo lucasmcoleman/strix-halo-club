@@ -77,6 +77,14 @@ verdict into the relevant doc/recipe and check it off.
     Test: `scripts/ab.sh` with 8 or more cycles, or reduce per-run noise first.
     The recipe currently serves the MTP quant on the strength of acceptance and
     the unresolved-but-positive mean, not on a demonstrated speed win.
+    **RESOLVED 2026-07-27**: 8 interleaved cycles gave mean diff +0.222 with
+    95% CI (-0.519, +0.963), t(7) = 0.710, sign test 5/8 at p = 0.727. Both
+    arms are unstable (cv 13.9% and 25.6%), and resolving the observed
+    difference at this noise level needs about 90 cycles. Verdict: the two
+    quants are speed-indistinguishable under realistic conditions, and the
+    choice between them is footprint versus the possibility of a small MTP
+    gain. Both files are retained. Data:
+    `models/fable-fusion-711/results/20260727-210641-ab-serve-vs-stock-recovered.csv`.
 14. **fable-fusion-711: is `--spec-draft-n-max 3` better than the deployed 2?**
     The recipe ships n=2, the value DavidAU's model card states its acceptance
     guidance against and the only value measured cleanly. An n=3 arm run on

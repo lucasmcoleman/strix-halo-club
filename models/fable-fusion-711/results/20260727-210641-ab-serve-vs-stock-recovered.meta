@@ -1,0 +1,8 @@
+date: 2026-07-27T21:06:41-04:00
+a: fable-fusion-711/serve (MTP)  b: fable-fusion-711/stock  cycles: 8  cooldown_to: 70C
+design: interleaved, 8 cycles, alternating lead arm, cooldown to 70C before every server start, warm-up discarded per run, AB_MAX_TOKENS=512, temperature 0, llama-swap stopped during the run
+a_mean: 4.323  a_cv_pct: 13.9
+b_mean: 4.100  b_cv_pct: 25.6
+paired: mean_diff +0.222  sd 0.886  se 0.313  t(7)=0.710 vs critical 2.365  95% CI (-0.519, +0.963)  sign_test 5/8 wins p=0.727
+verdict: INCONCLUSIVE
+note: values recovered by hand from the run log, not parsed from a CSV. scripts/ab.sh had a stdout-capture bug the same day (cool_down and the failure-path warning wrote to stdout inside one_run, corrupting the value the caller captured via g=$(one_run ...) and the CSV rows written from it); fixed in scripts/ab.sh the same day. See models/fable-fusion-711/results/20260727-210641-ab-serve-vs-stock-recovered.csv for the recovered per-cycle values.

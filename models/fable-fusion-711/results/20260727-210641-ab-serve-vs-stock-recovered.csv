@@ -1,0 +1,17 @@
+cycle,arm,model,variant,gen_tok_per_sec,tctl_end_c
+1,A,fable-fusion-711,serve,3.7747,65
+1,B,fable-fusion-711,stock,2.9247,67
+2,B,fable-fusion-711,stock,3.1251,75
+2,A,fable-fusion-711,serve,4.0868,66
+3,A,fable-fusion-711,serve,4.0604,73
+3,B,fable-fusion-711,stock,4.9159,64
+4,B,fable-fusion-711,stock,3.3936,67
+4,A,fable-fusion-711,serve,3.7195,69
+5,A,fable-fusion-711,serve,4.2867,67
+5,B,fable-fusion-711,stock,3.1542,67
+6,B,fable-fusion-711,stock,5.5872,81
+6,A,fable-fusion-711,serve,4.4032,68
+7,A,fable-fusion-711,serve,5.5886,63
+7,B,fable-fusion-711,stock,4.7804,66
+8,B,fable-fusion-711,stock,4.9231,66
+8,A,fable-fusion-711,serve,4.6627,63

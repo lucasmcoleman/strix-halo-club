@@ -8,9 +8,9 @@ speculative-decoding head. Vision-capable via `mmproj-F32.gguf`.
 - Port: 4821 (llama-swap host process), alias `fable-fusion-711`
 - Engine: shared strix ROCm build, `engines/rocmfp4-llama-src/build-strix-rocmfp4/bin/llama-server`
 
-## MTP vs stock: NOT ESTABLISHED (Q6_K, 2026-07-27)
+## MTP vs stock: indistinguishable (Q6_K, resolved 2026-07-27)
 
-Status: **open**. The MTP quant is what the recipe currently serves, but the
+Status: **resolved, no winner**. The MTP quant is what the recipe currently serves, but the
 claim that it is faster than the stock quant does not survive its own statistics.
 
 Arms were interleaved, one run each per cycle, 4 cycles, alternating which arm
@@ -29,6 +29,51 @@ value of 3.182, a 95% CI of (-0.71, +2.85) which includes zero, and a sign test
 of 3 wins in 4 at p = 0.625. **The effect is not established at n = 4.** The MTP
 arm is also unstable on its own terms (cv 13.5%, range 6.22 to 8.10).
 
+### 8-cycle evening run (2026-07-27, resolves the question)
+
+A second interleaved run the same evening, same design (one run per arm per
+cycle, alternating lead arm, cooling to 70C before every server start,
+warm-up discarded per run), `AB_MAX_TOKENS=512`, temperature 0, llama-swap
+stopped for the duration, this time at 8 cycles.
+
+| Cycle | MTP (A) | Stock (B) | Difference |
+|---|---:|---:|---:|
+| 1 | 3.7747 | 2.9247 | +0.850 |
+| 2 | 4.0868 | 3.1251 | +0.962 |
+| 3 | 4.0604 | 4.9159 | -0.856 |
+| 4 | 3.7195 | 3.3936 | +0.326 |
+| 5 | 4.2867 | 3.1542 | +1.132 |
+| 6 | 4.4032 | 5.5872 | -1.184 |
+| 7 | 5.5886 | 4.7804 | +0.808 |
+| 8 | 4.6627 | 4.9231 | -0.260 |
+| mean | 4.323 (cv 13.9%) | 4.100 (cv 25.6%) | +0.222 |
+
+A paired t-test on the 8 per-cycle differences gives mean diff +0.222, sd
+0.886, se 0.313, t(7) = 0.710 against a critical value of 2.365, a 95% CI of
+(-0.519, +0.963) which includes zero, and a sign test of 5 wins in 8 for MTP
+at p = 0.727. **Still not established, now with double the cycles and more
+statistical power behind the null.**
+
+Both arms are unstable on identical runs, and by a wider margin than at 4
+cycles: MTP cv 13.9% (range 3.7195 to 5.5886), stock cv 25.6% (range 2.9247
+to 5.5872, close to a 2x spread top to bottom). At the 4-cycle count above
+MTP looked like the noisier arm; at 8 cycles stock is. Resolving a mean
+difference of +0.222 against a pooled sd of 0.886 would need roughly 90
+cycles at this noise level, well past what is practical on a single host.
+
+Evening absolute rates were also roughly 35% lower than the same afternoon's
+4-cycle run above (MTP 6.27/8.10/7.63/6.22, stock 5.83/6.00/5.71/6.40, both
+using 1200-token runs with server-default sampling rather than this run's 512
+tokens at temperature 0) despite the same recipe and host. Background load
+and run conditions dominate absolute tok/s on this host more than the quant
+choice does; only paired, same-session comparisons are meaningful here, and
+even those need far more cycles than 4 or 8 to settle a difference this small.
+
+Per-cycle values were recovered by hand from the run log, not parsed from a
+CSV: a `scripts/ab.sh` stdout-capture bug corrupted the live CSV this run
+produced (fixed in `scripts/ab.sh` the same day; see the recovered file's
+`.meta` for detail). Pointer to the recovered data is below.
+
 This was initially written up here as a "1.18x win" on the strength of the mean
 difference alone. That was wrong, and `scripts/ab.sh` now refuses to emit a
 verdict in this situation (`ab_verdict_paired` in `scripts/lib.sh`, calibrated
@@ -38,8 +83,8 @@ Draft acceptance is solid and not in dispute: 90.8 to 91.8% across all MTP runs.
 Footprint: MTP 56 to 58GB resident against stock 33 to 34GB at `-c 131072`, which
 is a real and measured difference regardless of the speed question.
 
-To settle it: `scripts/ab.sh fable-fusion-711 serve <stock-recipe> serve 8`, or
-reduce per-run noise. 8 or more cycles is the reasonable target.
+Recovered per-cycle data from the 8-cycle run that settled this:
+[results/20260727-210641-ab-serve-vs-stock-recovered.csv](results/20260727-210641-ab-serve-vs-stock-recovered.csv).
 
 ### Why Q6_K and not Q8_0
 
@@ -61,6 +106,23 @@ A second methodology trap, found earlier on the Q8_0 pair: serving directly on a
 scratch port does NOT trigger llama-swap group eviction, so an idle resident
 model stays put and silently handicaps whichever arm runs beside it. Check free
 memory per arm, not just at the start of the session.
+
+### Standing conclusion
+
+No speed difference between the MTP and stock quants is demonstrated at 4 or
+8 interleaved cycles. The two files contain identical Q6_K weights, so quality
+is identical by construction; only speed was ever in question. The established
+differentiators are footprint (56 to 58GB resident for MTP against 33 to 34GB
+for stock at `-c 131072`) and run-to-run variance, which is real but not fixed
+to one arm: MTP was the noisier arm at 4 cycles (cv 13.5%) and stock was the
+noisier arm at 8 cycles (cv 25.6% against MTP's 13.9%), consistent with the
+evening-vs-afternoon rate drop above, host conditions move more than the quant
+does. Both files are retained; the recipe continues to serve the MTP variant
+on the strength of its acceptance rate and footprint headroom, not a
+demonstrated speed win. Revisit only if per-run noise is reduced first (a
+dedicated idle window, or a lower-variance measurement approach); running more
+cycles alone is not practical at roughly 90 cycles needed to resolve the
+observed difference.
 
 ## Sampler (load bearing)
 

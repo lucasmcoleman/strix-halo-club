@@ -56,9 +56,9 @@ one_run() {
   ( load_recipe "$model" "$variant" ) >/dev/null 2>&1 || die "cannot load $model/$variant"
   load_recipe "$model" "$variant"
   port="$PORT"; url="http://127.0.0.1:$port$BASE_PATH/chat/completions"
-  cool_down
+  cool_down >&2
   "$REPO_ROOT/scripts/launch.sh" "$model" "$variant" up >/dev/null 2>&1 || {
-    c_yellow "  $model/$variant failed to start in cycle $cyc"; echo ""; return 0; }
+    c_yellow "  $model/$variant failed to start in cycle $cyc" >&2; echo ""; return 0; }
   # warm-up, discarded
   curl -fsS -m 900 "$url" -H 'Content-Type: application/json' \
     -d "{\"model\":\"$MODEL_NAME\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":16}" \
