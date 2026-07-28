@@ -1,5 +1,14 @@
 # fable-fusion-711 -- DavidAU Qwen3.6-27B Fable-Fusion-711 Uncensored Heretic (Q6_K, stock)
 
+**Naming**: this is a Qwen3.6-27B derivative, not an Anthropic Fable model.
+"Fable-Fusion" is DavidAU's label for a finetune whose training mix includes
+Fable reasoning traces among other modifications. To keep that unambiguous,
+every exposed identifier leads with the base model: the LiteLLM model name and
+llama-swap aliases are `qwen3.6-27b-fable-fusion-711` (and
+`qwen3.6-27b-fable-fusion`); bare `fable-*` aliases were removed 2026-07-28.
+The recipe directory keeps the short `fable-fusion-711` name for continuity
+with its git history.
+
 Qwen3.6-27B finetune, NEO IMATRIX quant, Q6_K, stock (no speculative-decoding
 head). The MTP sibling was removed 2026-07-27; see below. Vision-capable via
 `mmproj-F32.gguf`.

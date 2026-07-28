@@ -5,7 +5,9 @@
 # Qwen3.6-27B finetune (uncensored, "Heretic"), NEO IMATRIX quant, Q6_K, stock
 # (no embedded speculative-decoding head). Vision via mmproj-F32. Thinking
 # model. 21.96 GiB file; measured 33 to 34GB resident at -c 131072 with q8_0
-# KV.
+# KV. NOT an Anthropic Fable model: "Fable-Fusion" is DavidAU's label for a
+# training mix that includes Fable reasoning traces; exposed names lead with
+# qwen3.6-27b (see README).
 # HF: DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-NEO-MAX-MTP-GGUF
 #
 # WHY STOCK: OQ#17 (docs/open-questions.md) resolved 2026-07-27 that the MTP
