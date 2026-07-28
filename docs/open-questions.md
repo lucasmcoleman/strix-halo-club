@@ -85,6 +85,10 @@ verdict into the relevant doc/recipe and check it off.
     choice between them is footprint versus the possibility of a small MTP
     gain. Both files are retained. Data:
     `models/fable-fusion-711/results/20260727-210641-ab-serve-vs-stock-recovered.csv`.
+    2026-07-27, later: on the strength of this verdict the MTP file was
+    removed on footprint grounds (56 to 58GB against 33 to 34GB resident) and
+    the recipe now serves the stock Q6_K; "both files are retained" above
+    describes the state at resolution time only.
 14. **fable-fusion-711: is `--spec-draft-n-max 3` better than the deployed 2?**
     The recipe ships n=2, the value DavidAU's model card states its acceptance
     guidance against and the only value measured cleanly. An n=3 arm run on
@@ -93,6 +97,8 @@ verdict into the relevant doc/recipe and check it off.
     at parity or better. The sibling qwen3.6-27b recipe uses 3. Test: n=2 against
     n=3 on Q6_K, INTERLEAVED with a thermal cooldown per arm (see OQ#16), 4
     cycles, interference count 0.
+    **MOOT 2026-07-27**: the MTP quant was removed after OQ#17; there is no
+    draft head to tune. Revisit only if an MTP variant returns.
 16. **Thermal drift invalidates sequential A/B on this host.** Found 2026-07-27
     while comparing the fable-fusion-711 MTP and stock quants. Running all of one
     arm then all of the other reported 6.21 against 6.00 ("within noise"); the

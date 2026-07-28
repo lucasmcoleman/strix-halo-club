@@ -1,17 +1,19 @@
-# fable-fusion-711 -- DavidAU Qwen3.6-27B Fable-Fusion-711 Uncensored Heretic (MTP, Q6_K)
+# fable-fusion-711 -- DavidAU Qwen3.6-27B Fable-Fusion-711 Uncensored Heretic (Q6_K, stock)
 
-Qwen3.6-27B finetune, NEO IMATRIX quant, Q6_K, with an embedded MTP
-speculative-decoding head. Vision-capable via `mmproj-F32.gguf`.
+Qwen3.6-27B finetune, NEO IMATRIX quant, Q6_K, stock (no speculative-decoding
+head). The MTP sibling was removed 2026-07-27; see below. Vision-capable via
+`mmproj-F32.gguf`.
 
 - HF: `DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-NEO-MAX-MTP-GGUF`
-- Model file: `Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-MTP-Q6_K.gguf` (22.38 GB)
+- Model file: `Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-Q6_K.gguf` (21.96 GiB)
 - Port: 4821 (llama-swap host process), alias `fable-fusion-711`
 - Engine: shared strix ROCm build, `engines/rocmfp4-llama-src/build-strix-rocmfp4/bin/llama-server`
 
 ## MTP vs stock: indistinguishable (Q6_K, resolved 2026-07-27)
 
-Status: **resolved, no winner**. The MTP quant is what the recipe currently serves, but the
-claim that it is faster than the stock quant does not survive its own statistics.
+Status: **resolved, no winner**. The MTP quant was what the recipe served at the
+time of this test, but the claim that it is faster than the stock quant does
+not survive its own statistics (see Outcome below for the decision this led to).
 
 Arms were interleaved, one run each per cycle, 4 cycles, alternating which arm
 led, cooling to 70C before every server start.
@@ -117,30 +119,39 @@ for stock at `-c 131072`) and run-to-run variance, which is real but not fixed
 to one arm: MTP was the noisier arm at 4 cycles (cv 13.5%) and stock was the
 noisier arm at 8 cycles (cv 25.6% against MTP's 13.9%), consistent with the
 evening-vs-afternoon rate drop above, host conditions move more than the quant
-does. Both files are retained; the recipe continues to serve the MTP variant
-on the strength of its acceptance rate and footprint headroom, not a
-demonstrated speed win. Revisit only if per-run noise is reduced first (a
-dedicated idle window, or a lower-variance measurement approach); running more
-cycles alone is not practical at roughly 90 cycles needed to resolve the
-observed difference.
+does. At the time of this test both files were retained and the recipe
+continued to serve the MTP variant on the strength of its acceptance rate and
+footprint headroom, not a demonstrated speed win. Revisit only if per-run
+noise is reduced first (a dedicated idle window, or a lower-variance
+measurement approach); running more cycles alone is not practical at roughly
+90 cycles needed to resolve the observed difference.
 
-## Sampler (load bearing)
+### Outcome (2026-07-27, later the same day)
+
+Given the indistinguishable verdict above, the user chose the smaller
+footprint. The MTP file was deleted. The recipe now serves the stock Q6_K
+quant (`Qwen3.6-27B-Fable-Fus-711-UnHeretic-NM-DAU-NEO-MAX-NEO-Q6_K.gguf`).
+Restore path: git history commit 96ad7df (the FABLE_MTP mechanism this recipe
+used to carry) plus re-downloading the MTP GGUF from
+`DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-NEO-MAX-MTP-GGUF`
+on Hugging Face.
+
+## Sampler
 
 DavidAU "thinking mode, general tasks" preset: temp 1.0, top_p 0.95, top_k 20,
-min_p 0.0, repeat_penalty 1.0.
-
-Keep `--temp` at or below 1.0 and `--repeat-penalty` at 1.0. The model card
-states higher values degrade MTP acceptance, which is the entire reason this
-quant is served instead of the plain one.
+min_p 0.0, repeat_penalty 1.0. This is DavidAU's recommended preset for the
+model, not a setting this recipe depends on.
 
 ## Notes
 
 - Benchmarked at `-c 32768`; served at `-c 131072` (model supports 262144
   natively). The Q4_K_M sibling recipe `qwen3.6-27b` runs 262144 with q8_0 KV on
   this host, so 131072 at Q8_0 has headroom.
-- `--spec-draft-n-max` is set to 2, the value validated above. The `qwen3.6-27b`
-  recipe uses 3; with ~90% acceptance a higher draft count may pay off, but it
-  is untested here (`OQ`-style open question).
-- Draft KV cache types (`-ctkd`/`-ctvd`) are deliberately left at default rather
-  than copying qwopus's `q8_0`: that is an untested memory optimization for this
-  model.
+- The MTP variant (removed 2026-07-27) used `--spec-draft-n-max 2`; `-md`
+  loaded the model a second time as the draft, with draft KV cache types
+  (`-ctkd`/`-ctvd`) set to `q8_0`. None of this applies to the stock recipe:
+  there is no draft model to configure.
+- A fresh `bench.sh` probe of the stock default has not been run. The measured
+  stock numbers are from the interleaved A/B data above: 5.99 tok/s mean
+  (afternoon, 1200-token) and 4.10 tok/s mean (evening, 512-token, temperature
+  0); absolute tok/s on this host is strongly session-dependent.
