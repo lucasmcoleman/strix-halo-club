@@ -19,9 +19,22 @@ verdict into the relevant doc/recipe and check it off.
    ROCm only leads on pp512@depth0 (296 vs 186, +59%). Use Vulkan for long-context.
 3. **KV cache q8_0 vs f16.** Speed/memory vs quality at 262K ctx. Test: bench both;
    spot-check long-context recall.
+   **Speed data 2026-07-14** (landed 2026-07-28): qwen3.6-27b/llamacpp-rocm with
+   `-ctk q8_0 -ctv q8_0` (BENCH_TAG=kvq8) measures pp512 278.7 tok/s and tg128
+   11.40 at depth 0, against the f16 baseline's 292.1/11.7 (OQ#1 arm A): about
+   -5% pp and -2.5% tg, i.e. near speed parity for roughly half the KV memory.
+   Data: `models/qwen3.6-27b/results/20260714-130219-llamacpp-rocm-kvq8.csv`.
+   Long-context quality spot-check still not done, so the entry stays open.
 4. **vLLM conservative flags.** gpu-memory-utilization 0.65 (why not 0.85+ on
    unified memory?), max-model-len=4096, enforce-eager. Test: raise each
    individually on qwen3.5-27b-awq, watch stability + tok/s.
+   **Measured 2026-07-14** (landed 2026-07-28): the vllm-tuned variant (all
+   three flags changed at once) probes 2.93/3.07/3.06 tok/s against the
+   baseline's 4.98/5.85/5.64 on the identical bench.sh probe: about 45%
+   SLOWER. torch.compile + PIECEWISE CUDA graph capture do work on gfx1151,
+   at ~13 min startup. Promotion is not warranted on this data; if pursued
+   further, bisect the three flags individually per the original test plan.
+   Data: `models/qwen3.5-27b-awq/results/20260714-135435-vllm-tuned-tuned.csv`.
 5. **group_add GIDs needed at all for root containers?** Production ran with wrong
    GIDs (109/108) and worked. Test: drop group_add from one recipe, observe.
 6. **Kernel cmdline: amd_iommu=off, amdgpu.gttsize.** Community advice, untested

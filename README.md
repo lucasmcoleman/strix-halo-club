@@ -67,7 +67,8 @@ Key results on this hardware:
 | [laguna-s21](models/laguna-s21/) | serve (native) | benchmarked | 118B/A8B MoE (ROCmFP4) on a Vulkan runtime, 128K ctx; ~27.4 tok/s probe, 29.4 tok/s gen |
 | [fable-fusion-711](models/fable-fusion-711/) | serve (native) | verified† | Qwen3.6-27B Q6_K stock; MTP variant removed after OQ#17 (speed-indistinguishable); 4.1 to 6.0 tok/s across sessions |
 | [qwen3.5-27b-awq](models/qwen3.5-27b-awq/) | vllm | benchmarked | ~5.6 tok/s (gen) |
-| [qwen3.5-27b-awq](models/qwen3.5-27b-awq/) | vllm-tuned | draft | OQ#4 experiment, not yet run |
+| [qwen3.5-27b-awq](models/qwen3.5-27b-awq/) | vllm-tuned | benchmarked | OQ#4 run 2026-07-14: ~3.0 tok/s probe vs ~5.5 baseline; do not promote |
+| [qwen3-reranker-8b](models/qwen3-reranker-8b/) | llamacpp-rocm | verified† | Cohere-style /v1/rerank for RAG (OpenWebUI via LiteLLM infinity); Q8_0, port 4818 |
 | [deepseek-v4-flash](models/deepseek-v4-flash/) | native (ds4) | benchmarked | ~7.3 tok/s (gen) |
 | [llama3.2-3b-flm](models/llama3.2-3b-flm/) | lemonade (NPU) | benchmarked | ~23 tok/s bare-completion; read [docs/npu.md](docs/npu.md) first |
 | [qwen3-tts](models/qwen3-tts/) | rocm | verified | OpenAI-compatible TTS, 9 voices, ~6GB, ~4s per request warm |

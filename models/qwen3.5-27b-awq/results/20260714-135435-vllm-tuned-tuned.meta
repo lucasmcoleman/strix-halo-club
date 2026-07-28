@@ -1,0 +1,5 @@
+date: 2026-07-14T13:54:35-04:00
+model: qwen3.5-27b-awq  variant: vllm-tuned
+kernel: 7.0.0-27-generic
+cmdline: BOOT_IMAGE=/vmlinuz-7.0.0-27-generic root=/dev/mapper/ubuntu--vg-ubuntu--lv ro quiet splash iommu=pt amdgpu.lockup_timeout=60000 amdgpu.gpu_recovery=1 pstore_console=1 crashkernel=2G-4G:320M,4G-32G:512M,32G-64G:1024M,64G-128G:2048M,128G-:4096M
+ram_total_gb: 121

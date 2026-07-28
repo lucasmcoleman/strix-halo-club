@@ -1,6 +1,9 @@
 # OQ#4 EXPERIMENT variant — challenges the three conservative INHERITED flags in
 # vllm.yml at once: gpu-memory-utilization 0.65→0.85, max-model-len 4096→16384,
-# and --enforce-eager removed (allows torch.compile; +~60s startup for ~3%+ throughput).
+# and --enforce-eager removed.
+# CUDA graph capture (PIECEWISE) + torch.compile confirmed working on gfx1151
+# (2026-07-14). Startup is ~13 min due to compile + warmup, not the +~60s
+# previously estimated. start_period reflects this.
 # If this verifies + benches better than vllm.yml, the settings get promoted there
 # (after bisecting if anything is unstable).
 services:
@@ -37,4 +40,4 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 600s
+      start_period: 900s
