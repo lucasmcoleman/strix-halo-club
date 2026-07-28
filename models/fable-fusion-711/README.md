@@ -151,7 +151,9 @@ model, not a setting this recipe depends on.
   loaded the model a second time as the draft, with draft KV cache types
   (`-ctkd`/`-ctvd`) set to `q8_0`. None of this applies to the stock recipe:
   there is no draft model to configure.
-- A fresh `bench.sh` probe of the stock default has not been run. The measured
-  stock numbers are from the interleaved A/B data above: 5.99 tok/s mean
-  (afternoon, 1200-token) and 4.10 tok/s mean (evening, 512-token, temperature
-  0); absolute tok/s on this host is strongly session-dependent.
+- `bench.sh` probe of the stock default (2026-07-28, idle GPU, exclusive
+  window): 6.38/6.32/6.33 tok/s, mean 6.34, cv 0.5%
+  (`results/20260728-102845-serve.csv`). For context, the interleaved A/B
+  measured the stock arm at 5.99 tok/s mean (afternoon, 1200-token runs) and
+  4.10 (evening, 512-token, temperature 0); absolute tok/s on this host is
+  strongly session-dependent, so compare only within a session.

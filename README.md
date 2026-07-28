@@ -65,7 +65,7 @@ Key results on this hardware:
 | [thinkingcap-mq-q5](models/thinkingcap-mq-q5/) | serve (native) | verified† | MTP and vision in one server; ~15 tok/s tg |
 | [qwen3.5-4b](models/qwen3.5-4b/) | serve (native) | benchmarked‡ | fast driver: 1.7s cold load, 186ms TTFT, ~18.8 tok/s |
 | [laguna-s21](models/laguna-s21/) | serve (native) | benchmarked | 118B/A8B MoE (ROCmFP4) on a Vulkan runtime, 128K ctx; ~27.4 tok/s probe, 29.4 tok/s gen |
-| [fable-fusion-711](models/fable-fusion-711/) | serve (native) | verified† | Qwen3.6-27B Q6_K stock; MTP variant removed after OQ#17 (speed-indistinguishable); 4.1 to 6.0 tok/s across sessions |
+| [fable-fusion-711](models/fable-fusion-711/) | serve (native) | benchmarked | Qwen3.6-27B Q6_K stock; MTP variant removed after OQ#17 (speed-indistinguishable); ~6.3 tok/s probe |
 | [qwen3.5-27b-awq](models/qwen3.5-27b-awq/) | vllm | benchmarked | ~5.6 tok/s (gen) |
 | [qwen3.5-27b-awq](models/qwen3.5-27b-awq/) | vllm-tuned | benchmarked | OQ#4 run 2026-07-14: ~3.0 tok/s probe vs ~5.5 baseline; do not promote |
 | [qwen3-reranker-8b](models/qwen3-reranker-8b/) | llamacpp-rocm | verified† | Cohere-style /v1/rerank for RAG (OpenWebUI via LiteLLM infinity); Q8_0, port 4818 |
