@@ -1,0 +1,7 @@
+cycle,arm,model,variant,gen_tok_per_sec,tctl_end
+1,A,gemma4-26b-a4b,qat-mtp,,
+1,B,qwen3.6-35b-a3b,llamacpp-rocm,53.1367,63
+2,B,qwen3.6-35b-a3b,llamacpp-rocm,53.9589,63
+2,A,gemma4-26b-a4b,qat-mtp,,63
+3,A,gemma4-26b-a4b,qat-mtp,,63
+3,B,qwen3.6-35b-a3b,llamacpp-rocm,55.9846,63
