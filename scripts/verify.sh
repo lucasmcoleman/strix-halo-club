@@ -9,6 +9,15 @@ MODEL="$1"; VARIANT="$2"
 require_env_file
 load_recipe "$MODEL" "$VARIANT"
 
+# Sampler declaration gate (sampler-audit 2026-08-17, see CLAUDE.md "Sampler
+# recipes"): a recipe cannot pass verify.sh without an explicit sampler.conf
+# consistent with what its serve script(s) actually pass. Checked before
+# launch.sh so a bad declaration fails fast without touching the GPU.
+if ! python3 "$REPO_ROOT/scripts/sampler_lib.py" check "$RECIPE_DIR"; then
+  c_red "VERIFY FAIL: sampler.conf missing or inconsistent for $MODEL/$VARIANT"
+  exit 1
+fi
+
 "$REPO_ROOT/scripts/launch.sh" "$MODEL" "$VARIANT" up
 
 if [[ "$TYPE" == "compose" ]] && compose -f "$COMPOSE_FILE" logs 2>&1 | grep -q "no usable GPU found"; then

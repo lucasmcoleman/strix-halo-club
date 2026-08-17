@@ -13,6 +13,9 @@
 # arch + MTP --spec-type draft-mtp; a plain K-quant loads fine on it). See
 # engines/rocmfp4-llama/README.md. Thinking model.
 # Override the engine binary via ROCMFPX_BIN in a sibling .local.env (gitignored).
+#
+# SAMPLER: Qwen/Qwen3.6-27B "Thinking mode for general tasks" profile —
+# https://huggingface.co/Qwen/Qwen3.6-27B/raw/main/README.md — sampler-audit 2026-08-17.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -27,4 +30,5 @@ exec "${ROCMFPX_BIN:-$REPO_ROOT/engines/rocmfpx-src/build-strix-rocmfp4/bin/llam
     --mmproj "$MMPROJ" \
     -c 32768 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 \
     --jinja \
+    --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 \
     --host 127.0.0.1 --port 4816

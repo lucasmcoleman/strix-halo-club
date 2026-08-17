@@ -79,6 +79,12 @@ LLAMA_CMD = [
     "--reasoning-format", "deepseek-legacy",
     "-c", "131072",
     "--parallel", "1",
+    # nex-agi/Nex-N2-mini "Recommended Sampling Parameters" (sampler-audit 2026-08-17):
+    # https://huggingface.co/nex-agi/Nex-N2-mini/raw/main/README.md
+    # min_p not in the card; leaving llama-server's 0.05 default.
+    "--temp", "0.7",
+    "--top-p", "0.95",
+    "--top-k", "40",
 ]
 
 # Orphan sweep pattern: matches only this model's llama-server (never the shim,

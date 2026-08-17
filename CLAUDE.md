@@ -37,6 +37,12 @@ descriptor that `scripts/lib.sh:load_recipe()` sources. `.conf` sets `TYPE`:
 - `native`: host process with pidfile under `.run/` (ds4), or a `serve.sh`/`stop.sh` pair launched by llama-swap
 - `external`: pre-existing service; scripts only health-check and route (lemonade/NPU)
 
+**Sampler recipes:** declared in `sampler.conf` per model dir (temp/top_p/top_k/
+min_p/presence/repeat + `SAMPLER_SOURCE_URL`, or `SAMPLER_MODE=external|
+none-published`). Gated by `verify.sh`, drift-checked weekly by
+`scripts/check_sampler_drift.sh` (hooked into `weekly_chat_template_sync.sh`,
+logs to `/server/ai/sampler_drift.log`).
+
 **Validation ladder (enforced vocabulary):** `draft` (config written) ->
 `verified` (`verify.sh` passes) -> `benchmarked` (`bench.sh` results committed
 to `results/`). Settings are `INHERITED` (copied, untested) or `validated`

@@ -12,6 +12,9 @@
 # decoding via the embedded nextn head measured 1.46x tg (10.14 -> 14.82 t/s)
 # at 81% draft acceptance.
 # Override the engine binary via ROCMFPX_BIN in a sibling .local.env (gitignored).
+#
+# SAMPLER: Qwen/Qwen3.6-27B "Thinking mode for general tasks" profile —
+# https://huggingface.co/Qwen/Qwen3.6-27B/raw/main/README.md — sampler-audit 2026-08-17.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -24,4 +27,5 @@ exec "${ROCMFPX_BIN:-$REPO_ROOT/engines/rocmfpx-src/build-strix-rocmfp4/bin/llam
     -md "$MODEL" --spec-type draft-mtp \
     -c 131072 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 -ctkd q8_0 -ctvd q8_0 \
     --jinja \
+    --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 \
     --host 127.0.0.1 --port 4815
