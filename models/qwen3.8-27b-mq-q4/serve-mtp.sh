@@ -26,7 +26,11 @@ MMPROJ="${MMPROJ:-${MODELS_DIR:-/server/ai/models}/lmcoleman/Qwen3.8-27B-MagicQu
 PORT="${PORT:-4832}"
 CTX="${CTX:-131072}"
 LOG="${QWEN38_MTP_LOG:-$SCRIPT_DIR/serve-mtp.log}"
-SPEC_TYPE="${SPEC_TYPE:-draft-mtp}"
+# A/B 2026-08-19 (bench-history): baseline 11.82 / draft-mtp 14.54 /
+# draft-mtp,ngram-mod 17.66 tok/s — ngram-mod combo conclusive winner, all
+# per-cycle deltas same-sign, acceptance 84.6% at temp 1.0.
+SPEC_TYPE="${SPEC_TYPE:-draft-mtp,ngram-mod}"
+SPEC_NGRAM_ARGS="${SPEC_NGRAM_ARGS:---spec-ngram-mod-n-match 24 --spec-ngram-mod-n-min 8 --spec-ngram-mod-n-max 32}"
 
 echo "=== $(date -Is) starting qwen3.8-27b-mq-q4-mtp ctx=$CTX port=$PORT spec=$SPEC_TYPE ===" >> "$LOG"
 exec >>"$LOG" 2>&1
@@ -42,4 +46,5 @@ exec "$BIN" \
     --presence-penalty 0.0 --repeat-penalty 1.0 \
     --spec-type "$SPEC_TYPE" \
     --spec-draft-n-max 2 \
+    $SPEC_NGRAM_ARGS \
     --parallel 1

@@ -30,3 +30,13 @@ docker-compose.local.yml
 overnight/
 reports/bench-2026-06-18/*
 !reports/bench-2026-06-18/*.md
+
+# ling-fork engine clone (clone-not-vendor, same policy as rocmfp4-llama-src;
+# build recipe recorded in local-model-evaluation bench-history 2026-08-16)
+engines/rocmfpx-ling-src/
+
+# rotated/previous logs and raw bench outputs (curated results live in
+# bench-history, not the repo)
+*.log.*
+*.log.prev
+*-results.jsonl
