@@ -5,7 +5,7 @@ services:
       service: vllm-base
     container_name: shc-qwen35-27b-vllm
     ports:
-      - "4813:8000"
+      - "127.0.0.1:4813:8000"
     command:
       # AWQ INT4 — 18.5GiB vs 50.3GiB bf16 → ~10 tok/s vs ~3.3 tok/s (production observation)
       - --model=cyankiwi/Qwen3.5-27B-AWQ-4bit

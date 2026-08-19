@@ -5,7 +5,7 @@ services:
       service: llamacpp-rocm-base
     container_name: shc-qwen36-35b-llamacpp-rocm
     ports:
-      - "4817:4817"
+      - "127.0.0.1:4817:4817"
     command:
       - --model
       - /models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-MXFP4_MOE.gguf

@@ -22,7 +22,7 @@ services:
     container_name: qwen3-tts
     restart: unless-stopped
     ports:
-      - "8880:8880"
+      - "127.0.0.1:8880:8880"
     environment:
       # Model selection — 1.7B CustomVoice (9 preset voices, best quality)
       TTS_MODEL_NAME: "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"

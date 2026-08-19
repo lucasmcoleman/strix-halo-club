@@ -28,7 +28,9 @@ write_meta() {
     echo "date: $(date -Iseconds)"
     echo "model: $MODEL  variant: $VARIANT"
     echo "kernel: $(uname -r)"
-    echo "cmdline: $(cat /proc/cmdline)"
+    # GPU-relevant kernel params only — full /proc/cmdline leaks host disk
+    # layout into public bench reports (exposure review 2026-08-19)
+    echo "cmdline_gpu_relevant: $(tr ' ' '\n' </proc/cmdline | grep -E 'amdgpu|ttm|iommu|hugepage|gttsize' | tr '\n' ' ')"
     echo "ram_total_gb: $(awk '/MemTotal/ {print int($2/1048576)}' /proc/meminfo)"
     [[ -n "$BENCH_EXTRA_ARGS" ]] && echo "extra_args: $BENCH_EXTRA_ARGS" || true
     [[ -n "${1:-}" ]] && echo "image: $1 ($(docker image inspect "$1" --format '{{.Id}}' 2>/dev/null | cut -c1-19))" || true

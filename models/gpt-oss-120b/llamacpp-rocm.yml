@@ -5,7 +5,7 @@ services:
       service: llamacpp-rocm-base
     container_name: shc-gpt-oss-120b-llamacpp-rocm
     ports:
-      - "4819:4819"
+      - "127.0.0.1:4819:4819"
     command:
       - --model
       - /models/gghfez/gpt-oss-120b-Derestricted.MXFP4_MOE-gguf/gpt-oss-120b-Derestricted.MXFP4_MOE.gguf

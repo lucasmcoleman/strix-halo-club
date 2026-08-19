@@ -17,7 +17,7 @@ services:
       service: llamacpp-rocm-base
     container_name: shc-minimax-m27-reap-llamacpp-rocm
     ports:
-      - "4812:4812"
+      - "127.0.0.1:4812:4812"
     command:
       - --model
       - /models/mradermacher/m51Lab-MiniMax-M2.7-REAP-139B-A10B-i1-GGUF/m51Lab-MiniMax-M2.7-REAP-139B-A10B.i1-Q4_K_M.gguf

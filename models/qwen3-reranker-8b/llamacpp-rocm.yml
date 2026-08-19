@@ -20,7 +20,7 @@ services:
       service: llamacpp-rocm-base
     container_name: shc-qwen3-reranker-8b-llamacpp-rocm
     ports:
-      - "4818:4818"
+      - "127.0.0.1:4818:4818"
     command:
       - --model
       - /models/Voodisss/Qwen3-Reranker-8B-GGUF-llama_cpp/Qwen3-Reranker-8B.Q8_0.gguf

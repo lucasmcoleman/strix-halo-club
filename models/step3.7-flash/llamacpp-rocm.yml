@@ -19,7 +19,7 @@ services:
       service: llamacpp-rocm-base
     container_name: shc-step37-flash-llamacpp-rocm
     ports:
-      - "4811:4811"
+      - "127.0.0.1:4811:4811"
     command:
       - --model
       - /models/unsloth/Step-3.7-Flash-GGUF/UD-Q3_K_XL/Step-3.7-Flash-UD-Q3_K_XL-00001-of-00003.gguf

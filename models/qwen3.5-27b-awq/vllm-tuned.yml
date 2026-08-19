@@ -13,7 +13,7 @@ services:
       service: vllm-base
     container_name: shc-qwen35-27b-vllm-tuned
     ports:
-      - "4822:8000"
+      - "127.0.0.1:4822:8000"
     command:
       - --model=cyankiwi/Qwen3.5-27B-AWQ-4bit
       - --host=0.0.0.0

@@ -5,7 +5,7 @@ services:
       service: llamacpp-vulkan-base
     container_name: shc-qwen36-27b-llamacpp-vulkan
     ports:
-      - "4818:4818"
+      - "127.0.0.1:4818:4818"
     command:
       - --model
       - /models/unsloth/Qwen3.6-27B-MTP-GGUF/Qwen3.6-27B-Q4_K_M.gguf
