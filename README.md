@@ -40,6 +40,13 @@ Key results on this hardware:
     cp .env.example .env        # adjust GIDs/paths for your host
     ./scripts/doctor.sh         # preflight: kernel, devices, docker, memory
 
+    # Load your edited .env into this shell before using MODELS_DIR.
+    # Only source a file you have reviewed and trust.
+    set -a
+    . ./.env
+    set +a
+    : "${MODELS_DIR:?Set MODELS_DIR in .env first}"
+
     # download weights for the recipe you want, e.g.:
     huggingface-cli download unsloth/Qwen3.6-27B-MTP-GGUF \
         Qwen3.6-27B-Q4_K_M.gguf --local-dir "$MODELS_DIR/unsloth/Qwen3.6-27B-MTP-GGUF"
