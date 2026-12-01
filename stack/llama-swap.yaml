@@ -2,37 +2,48 @@
 # Entries are migrated into your pre-existing production llama-swap config
 # (run with -watch-config) one at a time as recipes prove stable — see
 # README.md in this directory for the playbook.
-# NOTE: cmd/cmdStop paths below are absolute (llama-swap has no cwd concept)
-# and assume this repo at /server/ai/strix-halo-club — adjust to your clone.
+# NOTE: cmd/cmdStop paths are absolute (llama-swap has no cwd concept), so they
+# are built from the macros below. llama-swap reads them from ITS OWN process
+# environment and refuses to load the config if one is unset, so export them
+# before starting it. The compose recipes get MODELS_DIR from the repo's .env
+# (see .env.example), passed by --env-file below; only these two come from the
+# environment:
+#   export STRIX_HALO_CLUB_DIR=/path/to/strix-halo-club   # this repo's clone
+#   export DS4_DIR=/path/to/ds4                            # ds4-server + ds4flash.gguf + gguf/
+#   llama-swap -config stack/llama-swap.yaml -watch-config
 #
 # IMPORTANT semantics: llama-swap manages `cmd` as a long-running child process,
 # so cmd must be FOREGROUND `docker compose up` (no -d) or a foreground binary.
 # Do NOT use scripts/launch.sh here — it daemonizes and exits, which llama-swap
 # would treat as the backend dying.
 
+macros:
+  repo_dir: "${env.STRIX_HALO_CLUB_DIR}"
+  ds4_dir: "${env.DS4_DIR}"
+
 healthCheckTimeout: 600  # large local models cold-load slowly from disk
 
 models:
   "unsloth/Qwen3.6-27B-MTP-GGUF":
     proxy: "http://127.0.0.1:4810"
-    cmd: "docker compose --env-file /server/ai/strix-halo-club/.env -f /server/ai/strix-halo-club/models/qwen3.6-27b/llamacpp-rocm.yml up"
-    cmdStop: "docker compose --env-file /server/ai/strix-halo-club/.env -f /server/ai/strix-halo-club/models/qwen3.6-27b/llamacpp-rocm.yml down"
+    cmd: "docker compose --env-file ${repo_dir}/.env -f ${repo_dir}/models/qwen3.6-27b/llamacpp-rocm.yml up"
+    cmdStop: "docker compose --env-file ${repo_dir}/.env -f ${repo_dir}/models/qwen3.6-27b/llamacpp-rocm.yml down"
     checkEndpoint: "/health"
     ttl: 300
     aliases: ["qwen3.6", "qwen3.6-27b", "qwen3.6-27b-mtp"]
 
   "gpt-oss-120b":
     proxy: "http://127.0.0.1:4819"
-    cmd: "docker compose --env-file /server/ai/strix-halo-club/.env -f /server/ai/strix-halo-club/models/gpt-oss-120b/llamacpp-rocm.yml up"
-    cmdStop: "docker compose --env-file /server/ai/strix-halo-club/.env -f /server/ai/strix-halo-club/models/gpt-oss-120b/llamacpp-rocm.yml down"
+    cmd: "docker compose --env-file ${repo_dir}/.env -f ${repo_dir}/models/gpt-oss-120b/llamacpp-rocm.yml up"
+    cmdStop: "docker compose --env-file ${repo_dir}/.env -f ${repo_dir}/models/gpt-oss-120b/llamacpp-rocm.yml down"
     checkEndpoint: "/health"
     ttl: 600
     aliases: ["gpt-oss", "gptoss-120b"]
 
   "cyankiwi/Qwen3.5-27B-AWQ-4bit":
     proxy: "http://127.0.0.1:4813"
-    cmd: "docker compose --env-file /server/ai/strix-halo-club/.env -f /server/ai/strix-halo-club/models/qwen3.5-27b-awq/vllm.yml up"
-    cmdStop: "docker compose --env-file /server/ai/strix-halo-club/.env -f /server/ai/strix-halo-club/models/qwen3.5-27b-awq/vllm.yml down"
+    cmd: "docker compose --env-file ${repo_dir}/.env -f ${repo_dir}/models/qwen3.5-27b-awq/vllm.yml up"
+    cmdStop: "docker compose --env-file ${repo_dir}/.env -f ${repo_dir}/models/qwen3.5-27b-awq/vllm.yml down"
     checkEndpoint: "/health"
     ttl: 300
     useModelName: "cyankiwi/Qwen3.5-27B-AWQ-4bit"
@@ -44,13 +55,13 @@ models:
   "deepseek-v4-flash":
     proxy: "http://127.0.0.1:18100"
     cmd: >
-      /server/ai/ds4/ds4-server
+      ${ds4_dir}/ds4-server
       --cuda
-      -m /server/ai/ds4/ds4flash.gguf
-      --mtp /server/ai/ds4/gguf/DeepSeek-V4-Flash-MTP-Q4K-Q8_0-F32.gguf
+      -m ${ds4_dir}/ds4flash.gguf
+      --mtp ${ds4_dir}/gguf/DeepSeek-V4-Flash-MTP-Q4K-Q8_0-F32.gguf
       --mtp-draft 2
       -c 131072
-      --kv-disk-dir /server/ai/ds4/kvcache
+      --kv-disk-dir ${ds4_dir}/kvcache
       --kv-disk-space-mb 32768
       --host 127.0.0.1
       --port 18100
@@ -65,8 +76,8 @@ models:
   # (POST /v1/audio/speech) go directly to :8880, not through llama-swap.
   "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice":
     proxy: "http://127.0.0.1:8880"
-    cmd: "docker compose --env-file /server/ai/strix-halo-club/.env -f /server/ai/strix-halo-club/models/qwen3-tts/docker-compose.rocm.yml up"
-    cmdStop: "docker compose --env-file /server/ai/strix-halo-club/.env -f /server/ai/strix-halo-club/models/qwen3-tts/docker-compose.rocm.yml down"
+    cmd: "docker compose --env-file ${repo_dir}/.env -f ${repo_dir}/models/qwen3-tts/docker-compose.rocm.yml up"
+    cmdStop: "docker compose --env-file ${repo_dir}/.env -f ${repo_dir}/models/qwen3-tts/docker-compose.rocm.yml down"
     checkEndpoint: "/health"
     ttl: 600  # 10 min — keeps warm after TTS sessions, frees VRAM when idle
     aliases: ["qwen3-tts", "tts"]

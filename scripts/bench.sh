@@ -42,7 +42,8 @@ if [[ "$VARIANT" == llamacpp-rocm || "$VARIANT" == llamacpp-vulkan ]]; then
   GGUF=$(compose -f "$COMPOSE_FILE" config | grep -A1 -- '- --model$' | tail -1 | sed 's/^ *- //')
   [[ "$GGUF" == /models/* ]] || die "could not extract model path from overlay (got: $GGUF)"
   MODELS_DIR_VAL=$(grep -E '^MODELS_DIR=' "$ENV_FILE" | cut -d= -f2)
-  MODELS_DIR_VAL="${MODELS_DIR_VAL:-/server/ai/models}"
+  MODELS_DIR_VAL="${MODELS_DIR_VAL:-${MODELS_DIR:-}}"
+  [[ -n "$MODELS_DIR_VAL" ]] || die "MODELS_DIR is not set in $ENV_FILE or the environment"
 
   if [[ "$VARIANT" == llamacpp-rocm ]]; then
     IMG=ghcr.io/ggml-org/llama.cpp:full-rocm
